@@ -16,7 +16,7 @@
   keyAlias=upload
   keyPassword=…
   ```
-- `android/app/build.gradle.kts`: `key.properties`가 있으면 `release` 서명 구성을 만들어 release 빌드에 쓴다. **없으면 지금처럼 디버그 키**(로컬 확인용 빌드가 계속 되도록) + 빌드 로그에 경고.
+- `android/app/build.gradle.kts`: `key.properties`가 있으면 `release` 서명 구성을 만들어 release 빌드에 쓴다. ~~없으면 디버그 키~~ → **없으면 release 패키징(APK·AAB)이 실패한다**(결정 2026-12-03, 구 Q-26, 설계 25 — 실수로 디버그 서명 AAB를 만들지 않게). 난독화(R8 minify)는 쓰지 않는다(오픈 저장소·플러그인 호환).
 - Play 앱 서명 사용: 구글이 앱 서명 키를 보관하고, 우리는 업로드 키로만 서명해 올린다.
 
 ## 3. 구글 로그인 (설계 20 3.5절 보완)
