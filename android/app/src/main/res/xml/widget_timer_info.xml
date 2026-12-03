@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- timer 위젯 4x1 (설계 14). 갱신은 앱·버튼 처리가 한다(updatePeriodMillis 0). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="40dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_timer"
+    android:previewLayout="@layout/widget_timer"
+    android:description="@string/widget_timer_description"
+    android:widgetCategory="home_screen" />

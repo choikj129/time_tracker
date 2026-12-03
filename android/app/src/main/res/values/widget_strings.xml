@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_weekly_description">이번 주 목표·기록 타임테이블</string>
+    <string name="widget_monthly_description">이번 달 캘린더와 집중 목표</string>
+    <string name="widget_today_description">오늘 집중·낭비와 지금 목표, 바로 했어요</string>
+    <string name="widget_timer_description">타이머 시작·멈추기</string>
+    <string name="widget_challenge_description">이번 달 챌린지 오늘 체크</string>
+    <string name="widget_timeline_description">오늘 하루 목표·기록 타임라인</string>
+    <string name="widget_summary_description">이번 주 요일별 집중·낭비 막대</string>
+</resources>

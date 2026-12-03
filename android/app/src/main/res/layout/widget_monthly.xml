@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 월간 캘린더 위젯 (09-m6). 날짜 칸 42개가 탭을 받는다. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <ImageView
+        android:id="@+id/image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:contentDescription="월간 캘린더" />
+    <TextView
+        android:id="@+id/empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="앱을 한 번 열면 표시돼요"
+        android:background="#FFFFFFFF"
+        android:textColor="#FF6B7079" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+        <FrameLayout android:id="@+id/header" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="56" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="18" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="40" android:orientation="horizontal">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6" />
+            <FrameLayout android:id="@+id/cell0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="40" android:orientation="horizontal">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6" />
+            <FrameLayout android:id="@+id/cell7" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell8" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell9" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell10" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell11" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell12" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell13" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="40" android:orientation="horizontal">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6" />
+            <FrameLayout android:id="@+id/cell14" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell15" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell16" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell17" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell18" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell19" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell20" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="40" android:orientation="horizontal">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6" />
+            <FrameLayout android:id="@+id/cell21" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell22" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell23" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell24" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell25" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell26" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell27" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="40" android:orientation="horizontal">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6" />
+            <FrameLayout android:id="@+id/cell28" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell29" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell30" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell31" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell32" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell33" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell34" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="40" android:orientation="horizontal">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6" />
+            <FrameLayout android:id="@+id/cell35" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell36" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell37" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell38" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell39" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell40" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:id="@+id/cell41" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="44" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="6" />
+    </LinearLayout>
+</FrameLayout>

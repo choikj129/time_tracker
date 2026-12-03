@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 챌린지 위젯 4x2 (설계 14, F-WG05) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:paddingLeft="14dp"
+    android:paddingTop="10dp"
+    android:paddingRight="10dp"
+    android:paddingBottom="8dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="오늘 챌린지" android:textColor="#FF22252A" android:textSize="14sp" android:textStyle="bold" />
+    <TextView android:id="@+id/ch_empty" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:text="앱을 한 번 열면 표시돼요" android:textColor="#FF6B7079" android:textSize="12sp" />
+    <LinearLayout android:id="@+id/ch_row0" style="@style/WidgetChRow">
+        <TextView android:id="@+id/ch_title0" style="@style/WidgetChTitle" />
+        <TextView android:id="@+id/ch_streak0" style="@style/WidgetChStreak" />
+        <TextView android:id="@+id/ch_check0" style="@style/WidgetChCheck" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/ch_row1" style="@style/WidgetChRow">
+        <TextView android:id="@+id/ch_title1" style="@style/WidgetChTitle" />
+        <TextView android:id="@+id/ch_streak1" style="@style/WidgetChStreak" />
+        <TextView android:id="@+id/ch_check1" style="@style/WidgetChCheck" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/ch_row2" style="@style/WidgetChRow">
+        <TextView android:id="@+id/ch_title2" style="@style/WidgetChTitle" />
+        <TextView android:id="@+id/ch_streak2" style="@style/WidgetChStreak" />
+        <TextView android:id="@+id/ch_check2" style="@style/WidgetChCheck" />
+    </LinearLayout>
+    <!-- 설계 19: 4·5번째는 "외 n개" -->
+    <TextView android:id="@+id/ch_more" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="end" android:paddingRight="6dp" android:textColor="#FF6B7079" android:textSize="12sp" android:visibility="gone" />
+</LinearLayout>

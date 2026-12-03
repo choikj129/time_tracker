@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 주간 요약 위젯 4x2 (설계 17). 갱신은 앱이 한다(updatePeriodMillis 0). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_summary"
+    android:previewLayout="@layout/widget_summary"
+    android:description="@string/widget_summary_description"
+    android:widgetCategory="home_screen" />

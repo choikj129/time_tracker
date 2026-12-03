@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 오늘 타임라인 위젯 4x4 (설계 22, F-WG07). 갱신은 앱이 한다(updatePeriodMillis 0). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="250dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="4"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_timeline"
+    android:previewLayout="@layout/widget_timeline"
+    android:description="@string/widget_timeline_description"
+    android:widgetCategory="home_screen" />
