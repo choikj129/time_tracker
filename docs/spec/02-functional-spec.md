@@ -747,7 +747,7 @@
 | TC-SC-15 | 통과(자동) | 범위 밖(`day_start_hour` 24·문자열 '5', `week_start` 0, `grid_minutes` 45, `background` 'x', `long_timer_minutes` 0, `auto_confirm_plan` 2) 설정 행은 건너뜀, 범위 안은 반영 |
 | TC-SC-16 | 통과(S) | `key.properties`를 잠시 치운 채 `flutter build apk --release` → "key.properties가 없어 release 빌드를 만들 수 없어요"로 실패, 파일 원위치 확인 / debug 빌드 성공 |
 | E 내보내기 | 통과 | 설정 → [백업 내보내기] → 비밀번호 창(안내 문구·두 칸) → 저장 3초 안. `Download/time_tracker_20261203_1034.ttbak` 앞 8바이트 `HRKNENC1`, 반복 수 600000, 앱 캐시에 평문 사본 없음 |
-| E 복원 | **일부** | 첫 시도에서 틀린 비밀번호를 넣어도 창이 다시 뜨지 않음 → 안드로이드 네이티브 AES-GCM이 태그 불일치를 `PlatformException`으로 돌려주는 경우를 비밀번호 오류로 바꾸게 수정(`backup_crypto.dart`). 수정 빌드로 다시 확인하던 중 같은 에뮬레이터를 다른 세션이 쓰고 있어 중단 — 틀림·맞음 재확인은 남음 |
+| E 복원 | 통과 | 첫 시도: 틀린 비밀번호에 창이 다시 뜨지 않음 → 안드로이드 네이티브 AES-GCM이 태그 불일치를 `PlatformException`으로 돌려주는 경우도 비밀번호 오류로 바꾸게 수정(`backup_crypto.dart`). 수정 빌드: [백업에서 복원] → 10:34 백업 → `wrong999` → "비밀번호가 맞지 않아요" 토스트 + 창 다시 → 맞는 비밀번호 → 확인 창 → [복원] → "복원했어요" → 다시 실행하면 복원한 데이터로 열림. 끝난 뒤 앱 캐시에 `restore_*.sqlite`·`file_picker` 임시 파일 없음 |
 - 보안(변경분, workflow 7절 — `code-reviewer` 병렬: 중요 0·낮음 5, 코드로 확인 후 반영):
   - 낮음 → 사실 아님: "`FlutterCryptography.enable()`을 부르지 않아 순수 Dart로 돈다" → `cryptography_flutter`는 `dartPluginClass`로 자동 등록됨(설계 25 2.2절에 적음). 에뮬레이터에서 60만 회 암호화가 3초 안.
   - 낮음 → 수정: 읽을 때 반복 수 상한 5,000,000 → 2,000,000.
