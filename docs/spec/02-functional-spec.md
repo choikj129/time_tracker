@@ -51,6 +51,7 @@
 | SY | `lib/services/sync/*`, `lib/data/db/sync_schema.dart`, `lib/features/settings/sync_section.dart` | data/sync, app/sync |
 | SS | `lib/core/stats.dart`, `lib/data/repos/stats_repo.dart`, `lib/features/stats/*` | core/stats, app/stats |
 | HW | `lib/features/widgets/*`, `lib/services/home_widgets.dart`, `lib/services/widget_actions.dart`, `widget_repo.dart`, `android/.../*Widget*.kt`, `res/layout/widget_*`, `res/xml/widget_*` | app/home_widgets |
+| SC | `lib/services/sync/{sync_engine,sync_service,remote}.dart`, `lib/services/{backup,data_actions,app_auth,notify_actions,log}.dart`, `lib/main.dart`(알림 응답), `home_widgets.dart`(날짜) | data/security |
 | NF | `lib/app/theme/*`(다크 포함), `lib/app/widgets/*`, `pubspec.yaml`, `assets/fonts/*`, `android/` 빌드 설정 | app/font + 정적 검사·빌드 |
 
 **공통 파일**(`lib/data/providers.dart`, `lib/data/db/tables.dart`·스키마, `lib/app/app.dart`, `lib/main.dart`, `pubspec.yaml` 의존성)을 바꾸면 전체 검증 대상이다(workflow 6절).
@@ -432,6 +433,20 @@
 | TC-HW-19 | 위젯 추가 | 표시·누르기 | 그림 표시, 누르면 오늘 보기 / 주간 위젯 블록에 이름 | E | 설계 22 C5 |
 | TC-HW-20 | 이번 주 기록 2시간 "보고서", 30분 식사, 기록과 겹친 목표 | 주간 위젯 그림 | "보고서" 보임, 30분 블록·겹친 목표 이름 없음 | A | app/home_widgets › 주간 위젯 이름… |
 
+### SC 보안 (설계 24)
+| TC | Given | When | Then | 방식 | 테스트 |
+|---|---|---|---|---|---|
+| TC-SC-01 | 원격 스냅샷에 `x = 1; DROP …` 같은 열 이름, settings `app_lock=1`·`theme_mode`, 블록 `id` | 합치기 | 허용 밖 열은 버림, 블록 반영됨, 로컬 앱 잠금·화면 모드 그대로, 로컬 id 유지 | A | data/security › 열 허용 목록 |
+| TC-SC-02 | 원격에 정상 행 + 잘못된 행(필수값 null), settings 삭제 표시, `at`=먼 미래 | 합치기 | 정상 행만 반영(skipped 1), 설정 행 남음, 수정 시각은 now+1일로 잘림 | A | data/security › 잘못된 행… |
+| TC-SC-03 | 원격에 손상 파일 + 정상 다른 기기 파일 / 첫 연결 0 처리 뒤 실패 | 동기화 / 다시 동기화 | 정상 파일은 받고 내 파일도 올림, 손상 파일은 다음에 다시 시도 / 그 사이 쓴 행은 0으로 안 바뀜 | A | data/security › 손상 파일… |
+| TC-SC-04 | 기록 제목이 든 예외 | 로그 요약 | 예외 종류만(제목 없음) | A | data/security › 로그 요약 |
+| TC-SC-05 | 앱 실행 중 | 앱 isolate에 `stopTimer`·`confirm`·`check` 응답 / 탭·`write` | 상태 그대로 / 해당 화면으로 이동 | A+E | data/security › 알림 응답 |
+| TC-SC-06 | payload `x:99999999:1`, `x:20261332:1`, `x:2026120:1`, 위젯 uri `date=abc` | 이동 경로 계산 | 날짜 없음(오늘) | A | data/security › 날짜 검증 |
+| TC-SC-07 | 앱 잠금 켬, 인증 확인이 예외 | 잠금 해제 시도 | 잠금 유지(앱 잠금 안 꺼짐) | A | app/app_lock › 인증 확인 예외… |
+| TC-SC-08 | 백업 파일에 악성 트리거(블록 추가 시 카테고리 삭제)·뷰, 현재 앱 잠금 켬 | 복원 | 트리거·뷰 없음, 동기화 트리거 있음, applying '0', 앱 잠금 켜짐, 카테고리 그대로 | A | data/security › 복원: 트리거… |
+| TC-SC-09 | user_version 0 파일 / 복원 3번 | 검증 / 복원 | 거부 / before_restore 사본 최신 2개 | A | data/security › 복원 검증·사본 |
+| TC-SC-10 | 제목 `=HYPERLINK(…)`, 메모 `+1`, `-3`, `@a` | CSV | 각 글 칸 앞에 `'`, 숫자 칸은 그대로 | A | data/security › CSV 수식 |
+
 ### NF 비기능
 | TC | Given | When | Then | 방식 | 테스트 |
 |---|---|---|---|---|---|
@@ -689,3 +704,27 @@
   - 낮음 → 허용: 연결 끊기 순간 이미 돌고 있던 배경 동기화 1회는 끝까지 올림(본인 드라이브 앱 폴더, 다음부터 멈춤) / 재부팅 뒤 직전 알람은 주기 작업·앱 실행 때 다시 걸림(설계 23 5절) / 이전 버전 출시 노트 문구는 기록이라 그대로.
   - 미확인(범위 밖): 앱 업데이트로 스키마가 오른 직후 배경 isolate가 먼저 DB를 열면 마이그레이션이 배경에서 돎 — 이번 변경은 스키마 변경 없음, 다음 스키마 변경 때 확인.
 
+
+### 2026-12-03 (24차) — 앱 전체 보안 검토 반영 (설계 24, `main.dart` 변경 = 전체 검증)
+- 전체 검토: `code-reviewer` 4개 영역 병렬(A 인증·동기화, B 백업·복원·CSV, C 외부 진입점·안드로이드, D 잠금·노출·로그·방침) → 메인 세션이 코드로 사실 확인 → 설계 24 2절 수정, 결정 필요 5건은 Q-22~Q-26.
+- 명령: `flutter analyze` 0건, `flutter test` 327 통과, `flutter build apk --debug` 성공·에뮬레이터 설치.
+
+| TC | 결과 | 메모 |
+|---|---|---|
+| TC-SC-01 | 통과(자동) | 주입 열 이름·`id`·settings `app_lock`·`theme_mode`는 버림, `day_start_hour`는 반영 |
+| TC-SC-02 | 통과(자동) | 필수값 null 행만 skipped 1, 설정 삭제 무시, 미래 시각 → now+1일 |
+| TC-SC-03 | 통과(자동) | 손상·20MB 초과 파일 건너뜀(seen 없음), 내 파일 올라감, 실패 뒤 다시 시도해도 새 기록 수정 시각 유지 / 압축 폭탄 거부 |
+| TC-SC-04 | 통과(자동) | 예외 종류만 (`StateError`, `ClientException`) |
+| TC-SC-05 | 통과(자동) + E | 자동: 앱 isolate에서 상태 바꾸는 버튼 8종 무시, 탭·쓰기·전환만 이동. 에뮬레이터: **수정 전 빌드**에 `am start … -a SELECT_FOREGROUND_NOTIFICATION --es actionId check --es payload challenges:20261203:2` → 챌린지 2 오늘 체크가 생김(재현). **수정 빌드**에 같은 신호(챌린지 3) → 체크 없음, 앱은 정상(오늘 보기) |
+| TC-SC-06 | 통과(자동) | 9999…·13월·7자리·2/30·1999년 → 날짜 없음, 위젯 uri `abc`·`20261399` → 페이지만 |
+| TC-SC-07 | 통과(자동) | 인증 확인 예외 → 지원됨(잠금 유지), false면 false |
+| TC-SC-08 | 통과(자동) | 악성 트리거·뷰 제거, 지운 동기화 트리거 복구, applying 0, 앱 잠금 유지, 카테고리 그대로 / 추적 표 하나가 빠진 백업도 쓰기 됨 |
+| TC-SC-09 | 통과(자동) | user_version 0 거부, 복원 3번 → 직전 사본 최신 2개(예전 이름 파일 삭제) |
+| TC-SC-10 | 통과(자동) | `=`·`+`·`-`·`@`·탭 앞 `'`, 숫자 칸 그대로 |
+| 기존 테스트 수정 | — | TC-SY-09: 받은 시각 2100년을 기준 시각 5000(1970년)으로 합치던 테스트 → 새 상한(now+1일)에 걸려 기준 시각을 2100년으로 맞춤(실제 앱은 현재 시각 기준이라 해당 없음) |
+- 보안(변경분, workflow 7절 — `code-reviewer` 병렬 재검토: 중요 0·낮음 3, 3건 모두 코드로 확인 후 수정):
+  - 낮음 → 수정: 잠금 켠 상태에서 v5 이전 백업 복원 시 잠금 열이 없어 복원 실패 → 열이 있을 때만 켬(한계: 그 경우 복원 뒤 다시 켬, 설계 24 2.6절).
+  - 낮음 → 수정: `sync_meta`만 있고 `sync_rows`가 빠진 백업에 동기화 트리거를 만들면 모든 쓰기 실패 → 둘 다 있을 때만(보강 테스트 추가).
+  - 낮음 → 수정: 합치기 삭제 단계가 행 보호 밖 → 삭제도 행마다 SAVEPOINT.
+  - 확인(문제 없음): 표 이름은 상수 목록만·값은 모두 바인딩, SAVEPOINT 순서·메모리 맵 일관성, 크기 상한, 로그는 예외 종류만(`debugPrint`는 `log.dart`와 고정 문구 1곳), 앱 isolate에서 `handleNotifyAction` 호출 없음·`launchResponse`는 이동만, 위젯 버튼은 오늘 날짜만, 잠금이 풀리는 길은 "기기 잠금 없음 확실"·인증 성공뿐, 복원 파일의 남은 SQL 경로(CHECK·DEFAULT·인덱스 식·마이그레이션)는 내장 함수·앱 고정 SQL뿐.
+  - 개인정보처리방침: 3절에 "복원 직전 데이터 사본(최근 2개)을 앱 저장 공간 안에" 추가, 앱 본문·웹 공개본 다시 생성.
