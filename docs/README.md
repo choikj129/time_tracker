@@ -46,6 +46,7 @@
 | [design/21-play-internal-test.md](design/21-play-internal-test.md) | 플레이 스토어 내부 테스트 배포 준비 (업로드 키 서명·AAB·스토어 자료) |
 | [design/22-device-feedback-widgets-sync.md](design/22-device-feedback-widgets-sync.md) | 실기기 피드백: 오늘 타임라인 위젯(F-WG07)·주간 위젯 블록 이름·자동 동기화 30초 |
 | [design/23-background-sync.md](design/23-background-sync.md) | 앱이 꺼져 있을 때 동기화: 체크인 알림 2분 전 동기화 + 30분 주기 동기화 (구 Q-21) |
+| [design/24-security-review.md](design/24-security-review.md) | 앱 전체 보안 검토 반영: 동기화 입력 검증·알림 위조 신호·앱 잠금·복원·CSV·로그 |
 | [store/listing.md](store/listing.md) | 플레이 스토어 등록 자료 — 문안·앱 콘텐츠·데이터 보안 답안, 이미지(`store/images/`) |
 | [store/data-deletion.html](store/data-deletion.html) | 데이터 삭제 방법 페이지 (Play 데이터 보안 "데이터 삭제 URL") |
 | [store/privacy-policy.md](store/privacy-policy.md) | 개인정보처리방침 원본 → `python -I tool/gen_privacy.py`로 웹 HTML·앱 본문 생성 |
