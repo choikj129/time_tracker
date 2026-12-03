@@ -83,7 +83,7 @@ class GoogleSyncAuth implements SyncAuth {
       if (tokens == null) return null;
       return GoogleSignInClientAuthorization(accessToken: tokens.accessToken).authClient(scopes: driveScopes);
     } catch (e) {
-      debugPrint('배경 구글 인증 실패: $e');
+      debugPrint('배경 구글 인증 실패: ${e.runtimeType}: ${'$e'.length > 200 ? '$e'.substring(0, 200) : e}');
       return null;
     }
   }
