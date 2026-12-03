@@ -60,12 +60,18 @@ class GoogleSyncAuth implements SyncAuth {
     }
   }
 
+  /// 권한 철회 + 로그아웃 (설계 25 3절, 구 Q-23). 철회가 실패하면(오프라인 등) 로그아웃만.
   @override
   Future<void> disconnect() async {
     if (!configured) return;
     await _init();
     _account = null;
-    await GoogleSignIn.instance.signOut();
+    try {
+      await GoogleSignIn.instance.disconnect();
+    } catch (e) {
+      logFailure('구글 권한 철회 실패', e);
+      await GoogleSignIn.instance.signOut();
+    }
   }
 
   /// 계정 확인(`attemptLightweightAuthentication`)은 Activity가 필요해 배경에서 실패한다.
@@ -120,7 +126,15 @@ class FakeSyncAuth implements SyncAuth {
   }
 
   @override
-  Future<void> disconnect() async => connected = false;
+  Future<void> disconnect() async {
+    disconnectCalls++;
+    if (disconnectFails) throw StateError('철회 실패');
+    connected = false;
+  }
+
+  /// [disconnect](권한 철회) 호출 수·실패 흉내 (TC-SC-13).
+  int disconnectCalls = 0;
+  bool disconnectFails = false;
 
   /// 배경 인증이 실패하게 (TC-SY-19).
   bool backgroundFails = false;

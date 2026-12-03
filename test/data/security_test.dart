@@ -132,6 +132,28 @@ void main() {
       await b.close();
     });
 
+    test('받은 설정 값 범위 밖이면 그 행 건너뜀, 범위 안은 반영 (TC-SC-15)', () async {
+      final a = await device();
+      for (final bad in <Map<String, Object?>>[
+        {'day_start_hour': 24},
+        {'week_start': 0},
+        {'grid_minutes': 45},
+        {'background': 'x'},
+        {'long_timer_minutes': 0},
+        {'day_start_hour': '5'},
+        {'auto_confirm_plan': 2},
+      ]) {
+        final b = await device();
+        final before = await settingsRow(b);
+        final out = await mergeEdited(a, b, (rows) => [for (final r in rows) if (r.table == 'settings') withCols(r, bad, atMs: now) else r]);
+        expect(out.skipped, greaterThanOrEqualTo(1), reason: '$bad');
+        expect(await settingsRow(b), before, reason: '$bad');
+        await b.close();
+      }
+      expect(validSyncedSettings({'day_start_hour': 5, 'week_start': 1, 'grid_minutes': 30, 'auto_confirm_plan': 0, 'background': 'dot', 'long_timer_minutes': 120}), isTrue);
+      await a.close();
+    });
+
     test('압축을 풀면 너무 커지는 파일은 거부', () {
       final bomb = gzipBytes(List.filled(Snapshot.maxJsonBytes + 10, 0x20));
       expect(bomb.length, lessThan(Snapshot.maxFileBytes));

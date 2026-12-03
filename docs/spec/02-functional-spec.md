@@ -51,7 +51,7 @@
 | SY | `lib/services/sync/*`, `lib/data/db/sync_schema.dart`, `lib/features/settings/sync_section.dart` | data/sync, app/sync |
 | SS | `lib/core/stats.dart`, `lib/data/repos/stats_repo.dart`, `lib/features/stats/*` | core/stats, app/stats |
 | HW | `lib/features/widgets/*`, `lib/services/home_widgets.dart`, `lib/services/widget_actions.dart`, `widget_repo.dart`, `android/.../*Widget*.kt`, `res/layout/widget_*`, `res/xml/widget_*` | app/home_widgets |
-| SC | `lib/services/sync/{sync_engine,sync_service,remote}.dart`, `lib/services/{backup,data_actions,app_auth,notify_actions,log}.dart`, `lib/main.dart`(알림 응답), `home_widgets.dart`(날짜) | data/security |
+| SC | `lib/services/sync/{sync_engine,sync_service,remote,google_auth}.dart`, `lib/services/{backup,backup_crypto,data_actions,app_auth,notify_actions,log}.dart`, `lib/features/settings/backup_password_dialog.dart`, `android/app/build.gradle.kts`(서명), `lib/main.dart`(알림 응답), `home_widgets.dart`(날짜) | data/security |
 | NF | `lib/app/theme/*`(다크 포함), `lib/app/widgets/*`, `pubspec.yaml`, `assets/fonts/*`, `android/` 빌드 설정 | app/font + 정적 검사·빌드 |
 
 **공통 파일**(`lib/data/providers.dart`, `lib/data/db/tables.dart`·스키마, `lib/app/app.dart`, `lib/main.dart`, `pubspec.yaml` 의존성)을 바꾸면 전체 검증 대상이다(workflow 6절).
@@ -446,6 +446,12 @@
 | TC-SC-08 | 백업 파일에 악성 트리거(블록 추가 시 카테고리 삭제)·뷰, 현재 앱 잠금 켬 | 복원 | 트리거·뷰 없음, 동기화 트리거 있음, applying '0', 앱 잠금 켜짐, 카테고리 그대로 | A | data/security › 복원: 트리거… |
 | TC-SC-09 | user_version 0 파일 / 복원 3번 | 검증 / 복원 | 거부 / before_restore 사본 최신 2개 | A | data/security › 복원 검증·사본 |
 | TC-SC-10 | 제목 `=HYPERLINK(…)`, 메모 `+1`, `-3`, `@a` | CSV | 각 글 칸 앞에 `'`, 숫자 칸은 그대로 | A | data/security › CSV 수식 |
+| TC-SC-11 | 백업 바이트 + 비밀번호 | 암호화 → 복호화 / 틀린 비밀번호 / 머리 1바이트 조작 / 반복 수 0·1억 / 표지 없는 평문 SQLite | 원본과 같음 / 거부 / 거부 / 거부 / 평문으로 인식 | A | data/backup_crypto |
+| TC-SC-12 | 비밀번호 창(확인 칸 있음) | 3자 / 두 칸 다름 / 4자 이상 같음 | 저장 버튼 꺼짐 / 꺼짐 / 켜지고 값 반환 | A+E | app/backup_password |
+| TC-SC-13 | 연결됨 | [연결 끊기] / 철회 실패 | 권한 철회 호출, 계정 지움 / 그래도 끊김 | A | data/sync_account |
+| TC-SC-14 | A 계정으로 동기화한 기록(seen·last_sync_at·first_zeroed) | 끊고 B 계정 연결 / 끊고 A 다시 연결 | 상태 지워짐 / 그대로 | A | data/sync_account |
+| TC-SC-15 | 받은 설정 행 day_start_hour 24·week_start 0·grid 45·background "x"·long_timer 0·문자열 값 / 범위 안 | 합치기 | 행 건너뜀(skipped), 로컬 그대로 / 반영 | A | data/security › 설정 값 범위 |
+| TC-SC-16 | `android/key.properties` 없음 | `flutter build apk --release` / `--debug` | 실패(안내 문구) / 성공 | S | – |
 
 ### NF 비기능
 | TC | Given | When | Then | 방식 | 테스트 |
@@ -728,3 +734,24 @@
   - 낮음 → 수정: 합치기 삭제 단계가 행 보호 밖 → 삭제도 행마다 SAVEPOINT.
   - 확인(문제 없음): 표 이름은 상수 목록만·값은 모두 바인딩, SAVEPOINT 순서·메모리 맵 일관성, 크기 상한, 로그는 예외 종류만(`debugPrint`는 `log.dart`와 고정 문구 1곳), 앱 isolate에서 `handleNotifyAction` 호출 없음·`launchResponse`는 이동만, 위젯 버튼은 오늘 날짜만, 잠금이 풀리는 길은 "기기 잠금 없음 확실"·인증 성공뿐, 복원 파일의 남은 SQL 경로(CHECK·DEFAULT·인덱스 식·마이그레이션)는 내장 함수·앱 고정 SQL뿐.
   - 개인정보처리방침: 3절에 "복원 직전 데이터 사본(최근 2개)을 앱 저장 공간 안에" 추가, 앱 본문·웹 공개본 다시 생성.
+
+### 2026-12-03 (25차) — 보안 검토 결정 반영 (설계 25, 구 Q-22~Q-26 / 의존성·Android 빌드 설정·`main.dart` 변경 = 전체 검증)
+- 명령: `flutter analyze` 0건, `flutter test` 333 통과, `flutter build apk --debug` 성공·에뮬레이터 설치.
+
+| TC | 결과 | 메모 |
+|---|---|---|
+| TC-SC-11 | 통과(자동) | 암호화 왕복, 틀린 비밀번호·머리 1바이트 조작·암호문 손상 → 비밀번호 오류, 반복 수 0·범위 밖 → 형식 오류, 표지 없는 예전 평문 백업은 평문으로 인식 |
+| TC-SC-12 | 통과(자동) | 내보내기 창: 3자·두 칸 불일치면 [암호화해서 저장] 꺼짐, "비밀번호가 서로 달라요" / 복원 창: 한 칸, 비우면 꺼짐 |
+| TC-SC-13 | 통과(자동) | 연결 끊기 = 권한 철회 1회, 철회가 실패해도 계정 지워짐 |
+| TC-SC-14 | 통과(자동) | 다른 계정 연결 → `seen:*`·`last_sync_at`·`first_zeroed` 지움, 같은 계정 → 유지, 예전 연결은 `last_account` 채움 |
+| TC-SC-15 | 통과(자동) | 범위 밖(`day_start_hour` 24·문자열 '5', `week_start` 0, `grid_minutes` 45, `background` 'x', `long_timer_minutes` 0, `auto_confirm_plan` 2) 설정 행은 건너뜀, 범위 안은 반영 |
+| TC-SC-16 | 통과(S) | `key.properties`를 잠시 치운 채 `flutter build apk --release` → "key.properties가 없어 release 빌드를 만들 수 없어요"로 실패, 파일 원위치 확인 / debug 빌드 성공 |
+| E 내보내기 | 통과 | 설정 → [백업 내보내기] → 비밀번호 창(안내 문구·두 칸) → 저장 3초 안. `Download/time_tracker_20261203_1034.ttbak` 앞 8바이트 `HRKNENC1`, 반복 수 600000, 앱 캐시에 평문 사본 없음 |
+| E 복원 | **일부** | 첫 시도에서 틀린 비밀번호를 넣어도 창이 다시 뜨지 않음 → 안드로이드 네이티브 AES-GCM이 태그 불일치를 `PlatformException`으로 돌려주는 경우를 비밀번호 오류로 바꾸게 수정(`backup_crypto.dart`). 수정 빌드로 다시 확인하던 중 같은 에뮬레이터를 다른 세션이 쓰고 있어 중단 — 틀림·맞음 재확인은 남음 |
+- 보안(변경분, workflow 7절 — `code-reviewer` 병렬: 중요 0·낮음 5, 코드로 확인 후 반영):
+  - 낮음 → 사실 아님: "`FlutterCryptography.enable()`을 부르지 않아 순수 Dart로 돈다" → `cryptography_flutter`는 `dartPluginClass`로 자동 등록됨(설계 25 2.2절에 적음). 에뮬레이터에서 60만 회 암호화가 3초 안.
+  - 낮음 → 수정: 읽을 때 반복 수 상한 5,000,000 → 2,000,000.
+  - 낮음 → 수정: 앱이 도중에 죽으면 평문 임시 사본이 캐시에 남음 → 앱 시작 때 `cleanStaleBackupTemps`로 지움.
+  - 낮음 → 문서: 다른 계정의 백업을 복원하면 다음 연결 때 한 번 처음 연결처럼 동기화(데이터 손실 없음) — 설계 25 3절.
+  - 낮음 → 확인만: 복원 비밀번호 시도 횟수 제한 없음(PBKDF2 비용이 막음, 조치 불필요) / release 차단 작업 이름 → TC-SC-16으로 실제 실패 확인.
+  - 확인(문제 없음): salt·nonce 매번 `Random.secure()`, 머리를 AAD로 묶음, 비밀번호·키는 저장·로그 없음, 임시 사본은 모든 경로에서 `finally` 삭제, 오류 문구는 예외 종류만, 설정 값 검증은 행 SAVEPOINT 안, 개인정보처리방침 3·6절 = 실제 동작.

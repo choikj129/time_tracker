@@ -13,6 +13,9 @@ import 'sync_engine.dart';
 /// 첫 연결 0 처리를 했다는 표시 (설계 24 2.1절). 드라이브 데이터 지우기·백업 복원 때 지운다.
 const firstZeroedKey = 'first_zeroed';
 
+/// 마지막으로 연결했던 계정 (끊어도 남김, 계정이 바뀌었는지 보려고 — 설계 25 3절).
+const lastAccountKey = 'last_account';
+
 /// 한 번의 동기화 결과.
 class SyncOutcome {
   const SyncOutcome.ok(this.received) : error = null;
@@ -114,6 +117,8 @@ class SyncController extends Notifier<SyncState> {
     final email = await syncMeta(_db, 'account');
     final last = int.tryParse(await syncMeta(_db, 'last_sync_at') ?? '');
     state = SyncState(email: email, lastSyncAt: last, configured: state.configured);
+    // 이전 버전에서 연결해 둔 계정도 "마지막 계정"으로 (설계 25 3절)
+    if (email != null && await syncMeta(_db, lastAccountKey) == null) await setSyncMeta(_db, lastAccountKey, email);
     // 연결된 채 시작: 앱 업데이트·재부팅 뒤에도 주기 동기화가 이어지게 (설계 23 5절)
     if (email != null) await ref.read(backgroundSyncProvider).setPeriodic(true);
   }
@@ -122,19 +127,36 @@ class SyncController extends Notifier<SyncState> {
   Future<SyncOutcome> connect() async {
     final email = await ref.read(syncAuthProvider).connect();
     if (email == null) return const SyncOutcome.failed('연결하지 못했어요');
+    // 다른 계정이면 동기화 상태를 처음부터 (같은 계정이면 끊긴 사이 쓴 기록이 지지 않게 유지, 설계 25 3절)
+    final previous = await syncMeta(_db, lastAccountKey);
+    if (previous != null && previous != email) await _resetSyncState();
+    await setSyncMeta(_db, lastAccountKey, email);
     await setSyncMeta(_db, 'account', email);
     state = state.copyWith(email: email);
     await ref.read(backgroundSyncProvider).setPeriodic(true);
     return syncNow();
   }
 
+  /// 구글 권한도 돌려준다(설계 25 3절, 구 Q-23). 철회가 실패해도 이 기기에서는 끊는다.
   Future<void> disconnect() async {
-    await ref.read(syncAuthProvider).disconnect();
+    try {
+      await ref.read(syncAuthProvider).disconnect();
+    } catch (e) {
+      logFailure('연결 끊기(권한 철회) 실패', e);
+    }
     await setSyncMeta(_db, 'account', null);
     state = state.copyWith(clearEmail: true);
     final bg = ref.read(backgroundSyncProvider);
     await bg.setPeriodic(false);
     await bg.setPreSync(null);
+  }
+
+  /// 받은 파일 기록·마지막 동기화·첫 연결 표시를 지운다(다음 동기화는 처음 연결처럼).
+  Future<void> _resetSyncState() async {
+    final keys = await _db.customSelect("SELECT k FROM sync_meta WHERE k LIKE 'seen:%' OR k = 'last_sync_at' OR k = '$firstZeroedKey'").get();
+    for (final k in keys) {
+      await setSyncMeta(_db, k.read<String>('k'), null);
+    }
   }
 
   /// 드라이브의 동기화 파일을 모두 지운다(이 기기 데이터는 그대로).
@@ -143,10 +165,7 @@ class SyncController extends Notifier<SyncState> {
     if (client == null) return false;
     try {
       await ref.read(syncRemoteFactoryProvider)(client).deleteAll();
-      final keys = await _db.customSelect("SELECT k FROM sync_meta WHERE k LIKE 'seen:%' OR k = 'last_sync_at' OR k = '$firstZeroedKey'").get();
-      for (final k in keys) {
-        await setSyncMeta(_db, k.read<String>('k'), null);
-      }
+      await _resetSyncState();
       state = SyncState(email: state.email, configured: state.configured);
       return true;
     } catch (e) {

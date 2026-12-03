@@ -230,6 +230,8 @@ Future<MergeResult> mergeSnapshot(AppDatabase db, Snapshot remote, {required int
               for (final e in (r.cols ?? const <String, Object?>{}).entries)
                 if (allow.contains(e.key)) e.key: e.value,
             };
+            // 받은 설정 값은 범위를 확인 — 벗어나면 이 행을 건너뜀 (설계 25 4절, 구 Q-25)
+            if (t.name == 'settings' && !validSyncedSettings(c)) throw const FormatException('설정 값 범위 밖');
             var missing = false;
             for (final e in t.fks.entries) {
               if (c[e.key] == null) continue;
@@ -307,6 +309,18 @@ Future<MergeResult> mergeSnapshot(AppDatabase db, Snapshot remote, {required int
   });
   if (applied > 0) db.notifyUpdates({for (final t in db.allTables) TableUpdate.onTable(t)});
   return MergeResult(applied, skipped);
+}
+
+/// 동기화로 받은 설정 값이 앱이 쓰는 범위 안인가 (설계 25 4절). 없는 열은 확인하지 않는다.
+bool validSyncedSettings(Map<String, Object?> c) {
+  bool intIn(String k, int lo, int hi) => !c.containsKey(k) || (c[k] is int && (c[k]! as int) >= lo && (c[k]! as int) <= hi);
+  bool oneOf(String k, Set<Object> allowed) => !c.containsKey(k) || allowed.contains(c[k]);
+  return intIn('day_start_hour', 0, 23) &&
+      intIn('week_start', 1, 7) &&
+      oneOf('grid_minutes', const {10, 30, 60}) &&
+      oneOf('auto_confirm_plan', const {0, 1}) &&
+      oneOf('background', const {'plain', 'dot', 'line'}) &&
+      intIn('long_timer_minutes', 15, 1440);
 }
 
 /// 필수 참조가 아직 없어 다음 동기화로 미루는 행.

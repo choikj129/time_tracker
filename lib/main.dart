@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'core/notify/plan.dart';
+import 'services/data_actions.dart' show cleanStaleBackupTemps;
 import 'services/log.dart';
 import 'services/notifier.dart';
 import 'services/notify_actions.dart';
@@ -76,6 +77,8 @@ Future<void> main() async {
     final p = widgetUriToPayload(uri);
     if (p != null) container.read(notifyRouteProvider.notifier).open(p);
   }, onError: (Object _) {});
+  // 도중에 죽어 남은 평문 백업 임시 사본 정리 (설계 25 2.2절)
+  cleanStaleBackupTemps();
   runApp(UncontrolledProviderScope(container: container, child: const App()));
 }
 

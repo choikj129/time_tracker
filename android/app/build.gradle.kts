@@ -54,12 +54,9 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (hasUploadKey) {
-                signingConfigs.getByName("release")
-            } else {
-                logger.warn("key.properties 없음: release를 디버그 키로 서명합니다 (플레이 스토어 업로드 불가)")
-                signingConfigs.getByName("debug")
-            }
+            // 업로드 키가 없으면 서명하지 않고, 아래에서 release 패키징을 멈춘다 (설계 25 5절, 구 Q-26).
+            // 난독화(R8 minify)는 쓰지 않는다.
+            if (hasUploadKey) signingConfig = signingConfigs.getByName("release")
         }
     }
 }
@@ -76,4 +73,13 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+
+// key.properties 없이 release APK·AAB를 만들지 않는다 (디버그 키로 서명된 배포본 방지, 설계 25 5절)
+tasks.configureEach {
+    if (!hasUploadKey && (name == "packageRelease" || name == "signReleaseBundle" || name == "bundleRelease" || name == "assembleRelease")) {
+        doFirst {
+            throw GradleException("android/key.properties가 없어 release 빌드를 만들 수 없어요 (설계 21 2절 업로드 키)")
+        }
+    }
 }
