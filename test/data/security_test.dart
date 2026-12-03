@@ -143,7 +143,7 @@ void main() {
     final e = StateError('UNIQUE constraint failed: 비밀 일기 제목');
     expect(logError(e), 'StateError');
     expect(logError(e), isNot(contains('비밀')));
-    expect(logError(http.ClientException('토큰 ya29.abc')), 'ClientException');
+    expect(logError(http.ClientException('토큰 ya29.…')), 'ClientException');
   });
 
   test('알림 응답: 앱 isolate에서는 탭·쓰기·전환만 이동, 상태 바꾸는 버튼은 무시 (TC-SC-05)', () {
