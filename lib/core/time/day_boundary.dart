@@ -37,5 +37,12 @@ DateTime dateFromKey(int key) {
   return DateTime(year, month, day);
 }
 
+/// 밖에서 온 날짜 키(알림·위젯)가 실제 날짜인가: 8자리, 2000~2100년, 있는 날 (설계 24 2.4절).
+bool isValidDateKey(int key) {
+  if (key < 20000101 || key > 21001231) return false;
+  final d = dateFromKey(key);
+  return d.year == key ~/ 10000 && d.month == (key ~/ 100) % 100 && d.day == key % 100;
+}
+
 /// 날짜를 `yyyymm` 정수 키로 바꾼다. 예: 2026-12 → 202612.
 int monthKeyOf(int year, int month) => year * 100 + month;

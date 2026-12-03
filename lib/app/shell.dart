@@ -12,6 +12,7 @@ import '../features/diary/diary_state.dart';
 import '../features/settings/settings_page.dart';
 import '../features/stats/stats_page.dart' show StatsPage, statsJumpProvider;
 import '../features/timer/timer_widgets.dart';
+import '../services/log.dart';
 import '../services/notify_actions.dart';
 import '../services/home_widgets.dart';
 import '../services/scheduler.dart';
@@ -149,7 +150,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
       await ref.read(reminderRepoProvider).seedDefaults();
       await ref.read(schedulerProvider).reschedule();
     } catch (e) {
-      debugPrint('알림 준비 실패: $e');
+      logFailure('알림 준비 실패', e);
     }
   }
 

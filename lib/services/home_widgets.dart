@@ -2,14 +2,15 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 
+import '../core/time/day_boundary.dart';
 import '../data/providers.dart';
 import '../features/widgets/interactive_data.dart';
 import '../features/widgets/widget_data.dart';
 import '../features/widgets/widget_images.dart';
+import 'log.dart';
 
 /// 홈 화면 위젯 갱신 (설계 09-m6 2절).
 
@@ -146,7 +147,7 @@ class WidgetUpdater {
       final i = await loadInteractiveData(ref.read(databaseProvider), ref.read(clockProvider)());
       if (!_disposed) await ref.read(widgetPortProvider).publishInteractive(i);
     } catch (e) {
-      debugPrint('위젯 갱신 실패: $e');
+      logFailure('위젯 갱신 실패', e);
     } finally {
       _running = false;
       if (_again && !_disposed) {
@@ -169,5 +170,7 @@ String? widgetUriToPayload(Uri? uri) {
   final page = uri.host;
   final date = uri.pathSegments.isEmpty ? '' : uri.pathSegments.first;
   if (!const {'today', 'weekly', 'calendar', 'challenges'}.contains(page)) return null;
-  return date.isEmpty ? page : '$page:$date';
+  // 실제 날짜(yyyymmdd)만, 아니면 날짜 없이 (설계 24 2.4절)
+  final key = RegExp(r'^\d{8}$').hasMatch(date) ? int.parse(date) : null;
+  return key == null || !isValidDateKey(key) ? page : '$page:$date';
 }

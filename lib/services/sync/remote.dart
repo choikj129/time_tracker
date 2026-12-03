@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:http/http.dart' as http;
 
+import 'sync_engine.dart' show Snapshot;
+
 /// 원격 파일 하나 (설계 20 3.4절).
 class RemoteFile {
   const RemoteFile(this.id, this.name, this.modified);
@@ -98,6 +100,8 @@ class DriveRemote implements SyncRemote {
     final bytes = <int>[];
     await for (final chunk in media.stream) {
       bytes.addAll(chunk);
+      // 너무 큰 파일은 받다가 멈춘다 (설계 24 2.1절)
+      if (bytes.length > Snapshot.maxFileBytes) throw const FormatException('동기화 파일이 너무 큼');
     }
     return bytes;
   }

@@ -7,6 +7,7 @@ import '../core/blocks/block_info.dart';
 import '../core/format.dart';
 import '../core/time/day_boundary.dart';
 import '../data/db/app_database.dart';
+import '../data/db/sync_schema.dart';
 import '../data/repos/block_repo.dart';
 
 /// 백업·복원·CSV (06-m3 2절, F-S02).
@@ -45,6 +46,8 @@ BackupCheck verifyBackup(String path, {required int maxVersion}) {
     if (ok != 'ok') return BackupCheck.corrupt;
     final version = d.select('PRAGMA user_version').first.values.first as int;
     if (version > maxVersion) return BackupCheck.tooNew;
+    // 앱이 만든 DB는 항상 1 이상 (설계 24 2.6절)
+    if (version < 1) return BackupCheck.notOurs;
     final tables = d.select("SELECT name FROM sqlite_master WHERE type = 'table'").map((r) => r['name'] as String).toSet();
     if (!tables.containsAll({'settings', 'categories', 'time_blocks'})) return BackupCheck.notOurs;
     return BackupCheck.ok;
@@ -55,31 +58,77 @@ BackupCheck verifyBackup(String path, {required int maxVersion}) {
   }
 }
 
+/// 복원 직전 사본 이름: `before_restore_<날짜_시각>.sqlite` (설계 24 2.6절).
+String safetyCopyPath(String dir, DateTime now) =>
+    '$dir/before_restore_${now.year}${_two(now.month)}${_two(now.day)}_${_two(now.hour)}${_two(now.minute)}${_two(now.second)}.sqlite';
+
+/// 복원 직전 사본은 최근 [keep]개만 남긴다(이름 = 시각 순).
+Future<void> pruneSafetyCopies(String dir, {int keep = 2}) async {
+  // 예전 이름(before_restore.sqlite)은 시각이 없어 가장 오래된 것으로 친다
+  String key(File f) => RegExp(r'before_restore_(\d{8}_\d{6})\.sqlite$').firstMatch(f.path)?.group(1) ?? '';
+  final files = [
+    for (final f in Directory(dir).listSync())
+      if (f is File && RegExp(r'before_restore(_\d{8}_\d{6})?\.sqlite$').hasMatch(f.path)) f,
+  ]..sort((a, b) => key(b).compareTo(key(a)));
+  for (final f in files.skip(keep)) {
+    await f.delete();
+  }
+}
+
 /// 복원: 현재 DB를 [safetyPath]에 남기고, DB를 닫은 뒤 [dbPath]를 [sourcePath]로 바꾼다.
 /// 호출 뒤에는 DB를 쓸 수 없으므로 앱을 다시 시작해야 한다.
 Future<void> replaceDatabase(AppDatabase db, {required String sourcePath, required String dbPath, required String safetyPath}) async {
   await writeBackup(db, safetyPath);
+  await pruneSafetyCopies(File(safetyPath).parent.path);
+  // 지금 앱 잠금이 켜져 있으면 복원한 데이터에서도 켜 둔다 (옛 백업으로 잠금이 풀리지 않게)
+  final lockOn = (await db.customSelect('SELECT app_lock FROM settings WHERE id = 1').getSingleOrNull())?.read<bool>('app_lock') ?? false;
+  await db.customSelect('PRAGMA wal_checkpoint(TRUNCATE)').get();
   await db.close();
   for (final suffix in const ['-wal', '-shm', '-journal']) {
     final f = File('$dbPath$suffix');
     if (await f.exists()) await f.delete();
   }
   final tmp = File('$dbPath.restoring');
-  await File(sourcePath).copy(tmp.path);
-  renewSyncIdentity(tmp.path);
-  await tmp.rename(dbPath);
+  try {
+    await File(sourcePath).copy(tmp.path);
+    prepareRestored(tmp.path, keepAppLock: lockOn);
+    await tmp.rename(dbPath);
+  } catch (_) {
+    if (await tmp.exists()) await tmp.delete();
+    rethrow;
+  }
 }
 
-/// 복원한 사본이 다른 기기의 동기화 ID를 물려받지 않게 (설계 21 4-1절):
-/// 기기 ID를 새로 만들고, 받은 파일 기록·마지막 동기화를 지운다. 연결 계정은 유지.
-/// v6 이전 백업에는 `sync_meta`가 없어 건너뛴다(열 때 마이그레이션이 새 ID를 만든다).
-void renewSyncIdentity(String path) {
+/// 복원할 사본 손질 (설계 21 4-1절·설계 24 2.6절).
+/// 1. 파일에 든 트리거·뷰를 **어떤 쓰기보다 먼저** 지운다(백업에 심긴 SQL이 앱 안에서 실행되지 않게).
+///    동기화 표가 있으면 앱의 동기화 트리거만 다시 만들고 `applying`을 '0'으로.
+/// 2. 다른 기기의 동기화 ID를 물려받지 않게 기기 ID를 새로, 받은 파일 기록·마지막 동기화·첫 연결 표시를 지운다. 연결 계정은 유지.
+///    v6 이전 백업에는 `sync_meta`가 없어 건너뛴다(열 때 마이그레이션이 새 ID를 만든다).
+/// 3. [keepAppLock]이면 앱 잠금을 켠다.
+void prepareRestored(String path, {bool keepAppLock = false}) {
   final d = sql.sqlite3.open(path);
   try {
-    final has = d.select("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sync_meta'").isNotEmpty;
-    if (!has) return;
-    d.execute("UPDATE sync_meta SET v = lower(hex(randomblob(16))) WHERE k = 'device_id'");
-    d.execute("DELETE FROM sync_meta WHERE k LIKE 'seen:%' OR k = 'last_sync_at'");
+    d.execute('PRAGMA trusted_schema = OFF');
+    for (final o in d.select("SELECT type, name FROM sqlite_master WHERE type IN ('trigger', 'view')").toList()) {
+      final name = (o['name'] as String).replaceAll('"', '""');
+      d.execute('DROP ${o['type'] == 'view' ? 'VIEW' : 'TRIGGER'} IF EXISTS "$name"');
+    }
+    final tables = d.select("SELECT name FROM sqlite_master WHERE type = 'table'").map((r) => r['name'] as String).toSet();
+    // 추적 표가 둘 다 있을 때만 (한쪽이 빠진 파일에 트리거를 만들면 모든 쓰기가 실패)
+    if (tables.contains('sync_meta') && tables.contains('sync_rows')) {
+      d.execute("INSERT INTO sync_meta (k, v) VALUES ('applying', '0') ON CONFLICT (k) DO UPDATE SET v = '0'");
+      for (final t in syncTables) {
+        if (!tables.contains(t.name)) continue;
+        for (final q in syncTriggerSql(t)) {
+          d.execute(q);
+        }
+      }
+      d.execute("UPDATE sync_meta SET v = lower(hex(randomblob(16))) WHERE k = 'device_id'");
+      d.execute("DELETE FROM sync_meta WHERE k LIKE 'seen:%' OR k IN ('last_sync_at', 'first_zeroed')");
+    }
+    // v5 이전 백업에는 잠금 열이 없다 — 그때는 복원 뒤 설정에서 다시 켜야 함 (설계 24 2.6절 한계)
+    final hasLock = d.select('PRAGMA table_info(settings)').any((c) => c['name'] == 'app_lock');
+    if (keepAppLock && hasLock) d.execute('UPDATE settings SET app_lock = 1 WHERE id = 1');
   } finally {
     d.close();
   }
@@ -90,6 +139,9 @@ const csvHeader = ['날짜', '종류', '카테고리', '카테고리 종류', '�
 
 const _typeNames = {CategoryType.focus: '집중', CategoryType.waste: '낭비', CategoryType.neutral: '일반'};
 const _statusNames = {'pending': '예정', 'done': '했음', 'skipped': '안 했음', 'auto': '자동'};
+
+/// 글 칸이 수식으로 실행되지 않게 (설계 24 2.7절, OWASP CSV injection): `= + - @ 탭 CR`로 시작하면 앞에 `'`.
+String csvText(String v) => v.isNotEmpty && const ['=', '+', '-', '@', '\t', '\r'].contains(v[0]) ? "'$v" : v;
 
 /// 블록 → CSV 문자열 (UTF-8 BOM 포함, 엑셀 한글 깨짐 방지). 날짜는 논리적 날짜.
 String buildCsv(List<TimeBlock> rows, Map<int, CategoryEntry> cats, {required int dayStartHour}) {
@@ -107,15 +159,15 @@ String buildCsv(List<TimeBlock> rows, Map<int, CategoryEntry> cats, {required in
           return '${d.year}-${_two(d.month)}-${_two(d.day)}';
         }(),
         b.kind == 'plan' ? '목표' : '기록',
-        cats[b.categoryId]?.name ?? '',
+        csvText(cats[b.categoryId]?.name ?? ''),
         _typeNames[categoryTypeOf(cats[b.categoryId]?.type ?? 'neutral')],
         dt(b.startAt),
         dt(b.endAt),
         (b.endAt - b.startAt) ~/ 60000,
-        b.title ?? '',
-        b.note ?? '',
+        csvText(b.title ?? ''),
+        csvText(b.note ?? ''),
         b.planStatus == null ? '' : _statusNames[b.planStatus] ?? b.planStatus,
-        decodeTags(b.tags).join(' '),
+        csvText(decodeTags(b.tags).join(' ')),
       ],
   ];
   return '\uFEFF${csv.encode(data)}';

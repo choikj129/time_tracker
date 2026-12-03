@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/notify/plan.dart';
 import '../data/db/app_database.dart';
 import '../data/providers.dart';
 import '../data/repos/reminder_repo.dart';
+import 'log.dart';
 import 'notifier.dart';
 import 'sync/background_sync.dart';
 import 'sync/sync_engine.dart' show syncMeta;
@@ -69,7 +69,7 @@ class NotificationScheduler {
           preSync: ref.read(backgroundSyncProvider));
     } catch (e) {
       // 알림 오류가 다른 일(자동 확정 등)을 막지 않게 (4.3절)
-      debugPrint('재예약 실패: $e');
+      logFailure('재예약 실패', e);
     } finally {
       _running = false;
       if (_again && !_disposed) {

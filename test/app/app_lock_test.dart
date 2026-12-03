@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:time_tracker/app/app.dart';
@@ -142,5 +143,11 @@ void main() {
     expect(await appLockSaved(tester), isFalse);
     expect(find.text('기기 잠금이 없어 앱 잠금을 껐어요'), findsOneWidget);
     await finish(tester);
+  });
+
+  test('인증 확인이 예외면 "지원됨"으로 보고 잠금 유지 (TC-SC-07, 설계 24 2.5절)', () async {
+    final a = LocalAuthenticator(deviceSupported: () async => throw PlatformException(code: 'NotAvailable'));
+    expect(await a.isSupported(), isTrue);
+    expect(await LocalAuthenticator(deviceSupported: () async => false).isSupported(), isFalse);
   });
 }

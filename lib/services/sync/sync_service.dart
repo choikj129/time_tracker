@@ -1,14 +1,17 @@
 import 'package:drift/drift.dart' show Variable;
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../../data/db/app_database.dart';
 import '../../data/providers.dart';
+import '../log.dart';
 import 'background_sync.dart';
 import 'google_auth.dart';
 import 'remote.dart';
 import 'sync_engine.dart';
+
+/// 첫 연결 0 처리를 했다는 표시 (설계 24 2.1절). 드라이브 데이터 지우기·백업 복원 때 지운다.
+const firstZeroedKey = 'first_zeroed';
 
 /// 한 번의 동기화 결과.
 class SyncOutcome {
@@ -33,24 +36,33 @@ Future<SyncOutcome> syncOnce(AppDatabase db, SyncRemote remote, {required int no
     final mine = files.where((f) => f.name == syncFileName(me)).firstOrNull;
     final firstTime = await syncMeta(db, 'last_sync_at') == null;
     final others = files.where((f) => deviceOfFile(f.name) != null && deviceOfFile(f.name) != me).toList();
-    if (firstTime && others.isNotEmpty) {
-      // 처음 연결하는 기기: 이미 동기화된 쪽이 우선 (새로 깐 기본 카테고리·설정이 기존 것을 덮지 않게)
-      await db.customStatement('UPDATE sync_rows SET updated_at = 0');
+    if (firstTime && others.isNotEmpty && await syncMeta(db, firstZeroedKey) == null) {
+      // 처음 연결하는 기기: 이미 동기화된 쪽이 우선 (새로 깐 기본 카테고리·설정이 기존 것을 덮지 않게).
+      // 한 번만 — 첫 동기화가 실패해 다시 시도할 때 그 사이 쓴 기록까지 지지 않게 (설계 24 2.1절)
+      await db.transaction(() async {
+        await db.customStatement('UPDATE sync_rows SET updated_at = 0');
+        await setSyncMeta(db, firstZeroedKey, '1');
+      });
     }
     var received = 0;
     for (final f in others) {
       if (await syncMeta(db, 'seen:${f.id}') == f.modified) continue;
-      final snap = Snapshot.decode(await remote.download(f.id));
-      received += (await mergeSnapshot(db, snap, now: now)).applied;
-      await setSyncMeta(db, 'seen:${f.id}', f.modified);
+      try {
+        final snap = Snapshot.decode(await remote.download(f.id));
+        received += (await mergeSnapshot(db, snap, now: now)).applied;
+        await setSyncMeta(db, 'seen:${f.id}', f.modified);
+      } on FormatException catch (e) {
+        // 읽을 수 없는 파일(손상·형식·크기)은 그 파일만 건너뛰고 다음에 다시 시도 (설계 24 2.1절)
+        logFailure('동기화 파일 건너뜀', e);
+      }
     }
     final bytes = (await exportSnapshot(db, now: now)).encode();
     await remote.upload(syncFileName(me), bytes, existingId: mine?.id);
     await setSyncMeta(db, 'last_sync_at', '$now');
     return SyncOutcome.ok(received);
   } catch (e) {
-    debugPrint('동기화 실패: $e');
-    return SyncOutcome.failed('$e');
+    logFailure('동기화 실패', e);
+    return SyncOutcome.failed(logError(e));
   }
 }
 
@@ -131,14 +143,14 @@ class SyncController extends Notifier<SyncState> {
     if (client == null) return false;
     try {
       await ref.read(syncRemoteFactoryProvider)(client).deleteAll();
-      final keys = await _db.customSelect("SELECT k FROM sync_meta WHERE k LIKE 'seen:%' OR k = 'last_sync_at'").get();
+      final keys = await _db.customSelect("SELECT k FROM sync_meta WHERE k LIKE 'seen:%' OR k = 'last_sync_at' OR k = '$firstZeroedKey'").get();
       for (final k in keys) {
         await setSyncMeta(_db, k.read<String>('k'), null);
       }
       state = SyncState(email: state.email, configured: state.configured);
       return true;
     } catch (e) {
-      debugPrint('드라이브 데이터 지우기 실패: $e');
+      logFailure('드라이브 데이터 지우기 실패', e);
       return false;
     }
   }

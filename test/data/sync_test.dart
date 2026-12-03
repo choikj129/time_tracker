@@ -201,7 +201,7 @@ void main() {
       await clock(a, DateTime(2100).millisecondsSinceEpoch);
       await a.update(a.appSettings).write(const AppSettingsCompanion(themeMode: Value('dark'), appLock: Value(true), weekStart: Value(1)));
       await TimerRepo(a, BlockRepo(a)).start(categoryId: (await cats(a))['공부']!, startAt: at(1, 9), now: at(1, 9));
-      await push(a, b);
+      await push(a, b, now: DateTime(2100).millisecondsSinceEpoch); // 받은 시각 상한(now+1일, 설계 24) 안
       final s = await b.select(b.appSettings).getSingle();
       expect((s.themeMode, s.appLock, s.weekStart), ('system', false, 1));
       expect(await b.select(b.runningTimers).get(), isEmpty);

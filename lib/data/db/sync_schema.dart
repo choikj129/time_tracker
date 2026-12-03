@@ -92,6 +92,9 @@ String _insertRowSql(SyncTable t, String r, String rowid) =>
 
 const _notApplying = "(SELECT v FROM sync_meta WHERE k = 'applying') = '0'";
 
+/// 앱의 동기화 트리거 SQL (복원한 파일에 다시 만들 때도 씀, 설계 24 2.6절).
+List<String> syncTriggerSql(SyncTable t) => _triggers(t);
+
 List<String> _triggers(SyncTable t) {
   final n = t.name;
   final cols = t.columns;

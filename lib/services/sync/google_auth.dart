@@ -1,9 +1,9 @@
 import 'package:extension_google_sign_in_as_googleapis_auth/extension_google_sign_in_as_googleapis_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 import 'package:http/http.dart' as http;
 
+import '../log.dart';
 import 'google_config.dart';
 
 /// 동기화용 계정 연결 포트 (설계 20 3.5절). 테스트는 [FakeSyncAuth].
@@ -55,7 +55,7 @@ class GoogleSyncAuth implements SyncAuth {
       final auth = await _account?.authorizationClient.authorizationForScopes(driveScopes);
       return auth?.authClient(scopes: driveScopes);
     } catch (e) {
-      debugPrint('조용한 구글 인증 실패: $e');
+      logFailure('조용한 구글 인증 실패', e);
       return null;
     }
   }
@@ -83,7 +83,7 @@ class GoogleSyncAuth implements SyncAuth {
       if (tokens == null) return null;
       return GoogleSignInClientAuthorization(accessToken: tokens.accessToken).authClient(scopes: driveScopes);
     } catch (e) {
-      debugPrint('배경 구글 인증 실패: ${e.runtimeType}: ${'$e'.length > 200 ? '$e'.substring(0, 200) : e}');
+      logFailure('배경 구글 인증 실패', e);
       return null;
     }
   }

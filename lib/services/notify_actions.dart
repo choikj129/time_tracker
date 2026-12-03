@@ -11,8 +11,8 @@ import '../data/repos/block_repo.dart';
 import '../data/repos/month_repo.dart';
 import '../data/repos/reminder_repo.dart';
 import '../data/repos/timer_repo.dart';
-import 'package:flutter/foundation.dart';
 
+import 'log.dart';
 import 'notifier.dart';
 import 'scheduler.dart' show rescheduleAll;
 import 'sync/background_sync.dart' show AndroidBackgroundSync;
@@ -28,8 +28,19 @@ class NotifyPayload {
   static NotifyPayload? parse(String? raw) {
     if (raw == null || raw.isEmpty) return null;
     final p = raw.split(':');
-    return NotifyPayload(p[0], p.length > 1 ? int.tryParse(p[1]) : null, p.length > 2 ? int.tryParse(p[2]) : null);
+    // 실제 날짜가 아니면 날짜 없이 (설계 24 2.4절)
+    final key = p.length > 1 && p[1].length == 8 ? int.tryParse(p[1]) : null;
+    return NotifyPayload(p[0], key != null && isValidDateKey(key) ? key : null, p.length > 2 ? int.tryParse(p[2]) : null);
   }
+}
+
+/// 앱이 떠 있을 때 온 알림 응답 → 열 곳 (06-m3 4.2절). 탭·[쓰기]·[전환]만 이동하고 그 밖은 무시(null).
+/// 앱을 열지 않는 버튼은 알림 라이브러리가 외부 호출 불가 수신기로 배경 isolate에 보내므로,
+/// 앱 isolate로 온 것은 다른 앱이 화면(MainActivity)에 보낸 위조 신호일 수 있다 (설계 24 2.3절).
+({String? target})? appIsolateRoute(String? actionId, String? payload) {
+  if (actionId == NotifyAction.switchTimer.name) return (target: 'timer-switch');
+  if (actionId == null || actionId == NotifyAction.write.name) return (target: payload);
+  return null;
 }
 
 /// 백그라운드 isolate → 앱 isolate "DB가 바뀌었다" 알림 포트 이름.
@@ -74,6 +85,9 @@ Future<bool> handleNotifyAction(AppDatabase db, NotifierPort notifier, String ac
       ));
     case NotifyAction.check:
       if (payload?.targetId == null || payload?.dateKey == null) return false;
+      // 챌린지가 있을 때만 (위젯 버튼과 같은 규칙, 설계 24 2.3절)
+      final ch = await (db.select(db.challenges)..where((c) => c.id.equals(payload!.targetId!))).getSingleOrNull();
+      if (ch == null) return false;
       final checks = await (db.select(db.challengeChecks)
             ..where((c) => c.challengeId.equals(payload!.targetId!) & c.dateKey.equals(payload.dateKey!)))
           .get();
@@ -115,7 +129,7 @@ Future<void> notificationBackgroundHandler(NotificationResponse response) async 
         break;
       } catch (e) {
         // DB가 잠깐 잠겨 있으면 한 번 더 (4.3절)
-        debugPrint('알림 버튼 처리 실패($attempt): $e');
+        logFailure('알림 버튼 처리 실패($attempt)', e);
         await Future<void>.delayed(const Duration(milliseconds: 500));
       }
     }
@@ -123,7 +137,7 @@ Future<void> notificationBackgroundHandler(NotificationResponse response) async 
     try {
       await rescheduleAll(db, notifier, DateTime.now(), preSync: const AndroidBackgroundSync());
     } catch (e) {
-      debugPrint('백그라운드 재예약 실패: $e');
+      logFailure('백그라운드 재예약 실패', e);
     }
   } finally {
     await db.close();

@@ -11,6 +11,7 @@ import '../../data/db/app_database.dart';
 import '../../features/widgets/interactive_data.dart';
 import '../../features/widgets/widget_data.dart';
 import '../home_widgets.dart';
+import '../log.dart';
 import '../notifier.dart';
 import '../notify_actions.dart' show dbChangedPortName;
 import '../scheduler.dart' show rescheduleAll;
@@ -45,10 +46,6 @@ class FakeBackgroundSync implements BackgroundSyncPort {
 }
 
 /// 배경 로그용 오류 요약: 종류 + 앞 200자 (예외 문구에 요청 URL·계정 정보가 섞여도 길게 남지 않게, workflow 7절 보안 검토).
-String briefError(Object e) {
-  final t = '$e';
-  return '${e.runtimeType}: ${t.length > 200 ? t.substring(0, 200) : t}';
-}
 
 /// 체크인 직전 알람 id (같은 id로 다시 걸면 바뀐다).
 const preSyncAlarmId = 23001;
@@ -77,7 +74,7 @@ class AndroidBackgroundSync implements BackgroundSyncPort {
       await AndroidAlarmManager.oneShotAt(at, preSyncAlarmId, preSyncAlarmCallback,
           exact: exact, wakeup: true, allowWhileIdle: true);
     } catch (e) {
-      debugPrint('체크인 직전 동기화 알람 실패: ${briefError(e)}');
+      logFailure('체크인 직전 동기화 알람 실패', e);
     }
   }
 
@@ -96,7 +93,7 @@ class AndroidBackgroundSync implements BackgroundSyncPort {
         await Workmanager().cancelByUniqueName(periodicSyncName);
       }
     } catch (e) {
-      debugPrint('주기 동기화 설정 실패: ${briefError(e)}');
+      logFailure('주기 동기화 설정 실패', e);
     }
   }
 }
@@ -123,14 +120,14 @@ Future<SyncOutcome> backgroundSyncOnce(
       out = client == null ? const SyncOutcome.failed('배경 인증 실패') : await syncOnce(db, remote(client), now: now);
     }
   } catch (e) {
-    debugPrint('백그라운드 동기화 실패: ${briefError(e)}');
-    out = SyncOutcome.failed(briefError(e));
+    logFailure('백그라운드 동기화 실패', e);
+    out = SyncOutcome.failed(logError(e));
   }
   try {
     // 받은 기록으로 체크인이 빠지고, 다음 직전 알람이 다시 걸린다 (실패해도 이미 예약된 알림은 그대로 = 대비책)
     await rescheduleAll(db, notifier, clock(), preSync: preSync);
   } catch (e) {
-    debugPrint('백그라운드 재예약 실패: ${briefError(e)}');
+    logFailure('백그라운드 재예약 실패', e);
   }
   return out;
 }
@@ -149,20 +146,20 @@ Future<void> _runInBackground(String reason) async {
       preSync: const AndroidBackgroundSync(),
       clock: DateTime.now,
     );
-    debugPrint('백그라운드 동기화($reason): 받음 ${out.received}, 오류 ${out.error == null ? '-' : (out.error!.length > 200 ? out.error!.substring(0, 200) : out.error)}');
+    debugPrint('백그라운드 동기화($reason): 받음 ${out.received}, 오류 ${out.error ?? '-'}');
     if (out.received > 0) {
       final ports = HomeWidgetPort();
       try {
         await ports.publishInteractive(await loadInteractiveData(db, DateTime.now()));
       } catch (e) {
-        debugPrint('배경 위젯(데이터) 갱신 실패: ${briefError(e)}');
+        logFailure('배경 위젯(데이터) 갱신 실패', e);
       }
       try {
         // 그림 위젯은 배경 엔진에서 안 될 수 있다 — 그러면 다음 앱 실행 때 (설계 23 3절)
         final (w, m) = await loadWidgetData(db, DateTime.now());
         await ports.publish(w, m).timeout(const Duration(seconds: 20));
       } catch (e) {
-        debugPrint('배경 위젯(그림) 갱신 실패: ${briefError(e)}');
+        logFailure('배경 위젯(그림) 갱신 실패', e);
       }
     }
   } finally {
@@ -182,7 +179,7 @@ void workmanagerDispatcher() {
     try {
       await _runInBackground('주기');
     } catch (e) {
-      debugPrint('주기 동기화 오류: ${briefError(e)}');
+      logFailure('주기 동기화 오류', e);
     }
     return true;
   });

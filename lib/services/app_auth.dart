@@ -1,7 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:local_auth_android/local_auth_android.dart';
+
+import 'log.dart';
 
 /// 기기 인증 포트 (설계 18 3절). 테스트는 [FakeAuthenticator].
 abstract class AppAuthenticator {
@@ -28,15 +29,22 @@ Future<bool> guardedAuth(AppAuthenticator auth, String reason) async {
 }
 
 class LocalAuthenticator implements AppAuthenticator {
+  LocalAuthenticator({this.deviceSupported});
+
   final _auth = LocalAuthentication();
 
+  /// 테스트용 (기본: `local_auth`의 기기 지원 확인).
+  final Future<bool> Function()? deviceSupported;
+
+  /// 확인 자체가 오류면 "지원됨"으로 본다 — 앱 잠금은 "기기 잠금이 없음"이 확실할 때만 꺼진다.
+  /// 그다음 인증 창이 실패하면 잠금 화면에 남아 다시 시도 (설계 24 2.5절, 실패 시 잠금 유지).
   @override
   Future<bool> isSupported() async {
     try {
-      return await _auth.isDeviceSupported();
+      return await (deviceSupported ?? _auth.isDeviceSupported)();
     } catch (e) {
-      debugPrint('인증 지원 확인 실패: $e');
-      return false;
+      logFailure('인증 지원 확인 실패', e);
+      return true;
     }
   }
 
@@ -51,7 +59,7 @@ class LocalAuthenticator implements AppAuthenticator {
         ],
       );
     } catch (e) {
-      debugPrint('인증 실패: $e');
+      logFailure('인증 실패', e);
       return false;
     }
   }

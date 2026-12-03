@@ -1,6 +1,5 @@
 import 'dart:ui';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../core/time/day_boundary.dart';
@@ -10,6 +9,7 @@ import '../data/repos/month_repo.dart';
 import '../data/repos/timer_repo.dart';
 import '../features/widgets/interactive_data.dart';
 import 'home_widgets.dart';
+import 'log.dart';
 import 'notifier.dart';
 import 'notify_actions.dart' show dbChangedPortName;
 import 'scheduler.dart' show rescheduleAll;
@@ -72,7 +72,7 @@ Future<void> widgetBackgroundCallback(Uri? uri) async {
         handled = await handleWidgetUri(db, uri, now);
         break;
       } catch (e) {
-        debugPrint('위젯 버튼 처리 실패($attempt): $e');
+        logFailure('위젯 버튼 처리 실패($attempt)', e);
         await Future<void>.delayed(const Duration(milliseconds: 500));
       }
     }
@@ -81,7 +81,7 @@ Future<void> widgetBackgroundCallback(Uri? uri) async {
         // 타이머 상시 알림·목표 알림을 새 상태에 맞춘다
         await rescheduleAll(db, LocalNotifier(FlutterLocalNotificationsPlugin()), DateTime.now(), preSync: const AndroidBackgroundSync());
       } catch (e) {
-        debugPrint('위젯 버튼 뒤 재예약 실패: $e');
+        logFailure('위젯 버튼 뒤 재예약 실패', e);
       }
     }
     await publishInteractive(db, DateTime.now());

@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'core/notify/plan.dart';
-import 'data/providers.dart';
+import 'services/log.dart';
 import 'services/notifier.dart';
 import 'services/notify_actions.dart';
 import 'services/home_widgets.dart';
@@ -26,19 +26,8 @@ Future<void> main() async {
 
   /// 앱이 떠 있을 때의 탭·앱 여는 버튼 (06-m3 4.2절).
   void onResponse(NotificationResponse r) {
-    final action = r.actionId;
-    if (action == NotifyAction.switchTimer.name) {
-      container.read(notifyRouteProvider.notifier).open('timer-switch');
-      return;
-    }
-    if (action == null || action == NotifyAction.write.name) {
-      container.read(notifyRouteProvider.notifier).open(r.payload);
-      return;
-    }
-    // 앱을 열지 않는 버튼이 앱 isolate로 온 경우: 여기서 처리
-    final db = container.read(databaseProvider);
-    handleNotifyAction(db, container.read(notifierProvider), action, r.payload, DateTime.now())
-        .then((_) => container.read(schedulerProvider).schedule());
+    final route = appIsolateRoute(r.actionId, r.payload);
+    if (route != null) container.read(notifyRouteProvider.notifier).open(route.target);
   }
 
   NotifierPort notifier;
@@ -50,7 +39,7 @@ Future<void> main() async {
     notifier = local;
   } catch (e) {
     // 플러그인을 쓸 수 없는 환경(데스크톱 등)에서는 알림 없이 실행
-    debugPrint('알림 초기화 실패: $e');
+    logFailure('알림 초기화 실패', e);
     notifier = FakeNotifier();
   }
 
@@ -61,7 +50,7 @@ Future<void> main() async {
     // 인터랙티브 위젯 버튼 (설계 14)
     await HomeWidget.registerInteractivityCallback(widgetBackgroundCallback);
   } catch (e) {
-    debugPrint('홈 위젯 초기화 실패: $e');
+    logFailure('홈 위젯 초기화 실패', e);
   }
 
   // 앱이 꺼져 있을 때 동기화 (설계 23): 체크인 직전 알람 + 주기 작업
@@ -72,7 +61,7 @@ Future<void> main() async {
       await Workmanager().initialize(workmanagerDispatcher);
       background = const AndroidBackgroundSync();
     } catch (e) {
-      debugPrint('백그라운드 동기화 초기화 실패: $e');
+      logFailure('백그라운드 동기화 초기화 실패', e);
     }
   }
 

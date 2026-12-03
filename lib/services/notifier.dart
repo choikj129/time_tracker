@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -6,6 +5,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../core/notify/plan.dart';
+import 'log.dart';
 
 /// 알림 플러그인 어댑터 (06-m3 4절). 화면·스케줄러는 이 인터페이스만 쓴다.
 abstract class NotifierPort {
@@ -127,7 +127,7 @@ class LocalNotifier implements NotifierPort {
       final info = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(info.identifier));
     } catch (e) {
-      debugPrint('시간대 확인 실패, Asia/Seoul로 설정: $e');
+      logFailure('시간대 확인 실패, Asia/Seoul로 설정', e);
       tz.setLocalLocation(tz.getLocation('Asia/Seoul'));
     }
     _tzReady = true;
@@ -188,7 +188,7 @@ class LocalNotifier implements NotifierPort {
         try {
           await _schedule(p, false);
         } catch (e2) {
-          debugPrint('알림 예약 실패 ${p.id}: $e2');
+          logFailure('알림 예약 실패 ${p.id}', e2);
         }
       }
     }
