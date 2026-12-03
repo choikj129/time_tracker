@@ -23,10 +23,10 @@
 - 단계: **기획(사용자 승인) → 설계(docs/design/ 문서화) → 개발 → 테스트/검증 → 보고**. 기획이 확립되면 메인 세션이 끝까지 진행하고, 정상이면 단계마다 승인을 받지 않는다. 중요·필수 결정이 생기면 멈추고 검토 요청.
 - **기획 의도와 다르게 동작하는 문제는 묻지 않고 고친 뒤 보고**한다(의도가 문서로 정해지지 않았거나 기획 변경이 필요할 때만 묻는다).
 - **코드는 개발 단계에서만 수정**한다. 개발은 설계 문서 기준. 재설계가 필요하면 설계로 돌아가고, 기획 변경이 필요하면 멈춘다.
-- **검증은 [docs/spec/](docs/spec/)의 REQ·TC 기준, 바뀐 카테고리만**(대량·공통 파일·마일스톤 완료 시 전체). 화면 확인은 에뮬레이터 `time_tracker_api36`.
+- **검증은 [docs/spec/](docs/spec/)의 REQ·TC 기준, 바뀐 카테고리만**(대량·공통 파일·마일스톤 완료 시 전체). **보안도 바뀐 부분만, 기능 검증과 병렬로 `code-reviewer`가 검토**([workflow.md 7절](.claude/rules/workflow.md)). 화면 확인은 에뮬레이터 `time_tracker_api36`.
 - 검증 실패 → 개발로 돌아가 수정 후 재검증, **최대 2회**. 실패 내용은 정리해 보고. 작업 끝에는 한 일을 간단히 요약 보고.
 - **Git**: 작업 단위별 커밋, **푸시 전마다 개인정보·보안 점검 필수**(키·비밀번호·토큰·이메일·실데이터 DB 등) → [.claude/rules/git.md](.claude/rules/git.md)
-- Subagent: 독립·병렬 검증이 필요할 때만 `verifier` + `code-reviewer`, 여러 조사는 `researcher` 병렬 → 결과 취합 ([.claude/agents/](.claude/agents/)).
+- Subagent: 코드·설정 변경 검증마다 `code-reviewer`(보안, 병렬), 독립 검증이 더 필요하면 `verifier`, 여러 조사는 `researcher` 병렬 → 결과 취합 ([.claude/agents/](.claude/agents/)).
 
 ## 작업 지침
 - 문서·커뮤니케이션은 한국어. 규칙: [.claude/rules/documentation.md](.claude/rules/documentation.md)
