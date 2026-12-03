@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디자인 시안 3종</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --page: #EEF0F3; --text: #1D2129; --muted: #5B6270; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font-family: "Noto Sans KR", sans-serif; line-height: 1.5; }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .doc { max-width: 1180px; margin: 0 auto; padding: 32px 20px 80px; }
+  .doc > header h1 { font-size: 26px; margin: 0 0 8px; }
+  .doc > header p { margin: 0 0 6px; color: var(--muted); max-width: 72ch; }
+  .concept { margin-top: 56px; }
+  .concept h2 { font-size: 22px; margin: 0 0 6px; }
+  .concept .why { color: var(--muted); max-width: 72ch; margin: 0 0 14px; }
+  .tokens { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; margin-bottom: 22px; font-size: 13px; }
+  .sw { display: inline-flex; align-items: center; gap: 6px; }
+  .sw i { width: 20px; height: 20px; border-radius: 4px; border: 1px solid rgba(0,0,0,.18); display: inline-block; }
+  .phones { display: flex; gap: 36px; flex-wrap: wrap; }
+  figure { margin: 0; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 18px; max-width: 340px; }
+  figcaption b { color: var(--text); }
+  table.cmp { border-collapse: collapse; margin-top: 16px; font-size: 14px; width: 100%; max-width: 900px; background: #fff; }
+  table.cmp th, table.cmp td { border: 1px solid #D5D8DE; padding: 8px 10px; text-align: left; vertical-align: top; }
+  table.cmp th { background: #E4E7EC; }
+
+  /* ---------- phone frame (shared) ---------- */
+  .phone { width: 340px; height: 720px; border-radius: 34px; overflow: hidden; position: relative; box-shadow: 0 0 0 9px #2B2F36, 0 20px 40px rgba(20,25,35,.18); background: var(--bg); color: var(--ink); }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .status { height: 26px; flex: none; font-size: 11px; display: flex; justify-content: space-between; padding: 7px 22px 0; opacity: .7; }
+  .scroll { flex: 1; overflow: hidden; position: relative; }
+  .top { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 8px 18px; }
+  .top .date b { display: block; }
+  .bell { border: 0; background: none; width: 36px; height: 36px; color: inherit; }
+  .tabs { flex: none; display: flex; padding: 0 10px; }
+  .tabs a { flex: 1; text-align: center; font-size: 12.5px; padding: 8px 0; color: inherit; text-decoration: none; }
+  .bnav { flex: none; display: flex; height: 52px; align-items: center; }
+  .bnav a { flex: 1; text-align: center; font-size: 12px; color: inherit; text-decoration: none; }
+  .timer { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; height: 44px; font-size: 13px; }
+  .timer .what { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .timer b { font-variant-numeric: tabular-nums; }
+  .timer button { border: 0; border-radius: 6px; padding: 5px 10px; }
+  .pending .pi { display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 0; }
+  .pending .pi span { flex: 1; }
+  .pending .pi button { border-radius: 6px; padding: 3px 9px; font-size: 12px; }
+
+  /* timeline (shared geometry) */
+  .tl { position: relative; }
+  .tl .hr { position: absolute; left: 0; right: 0; }
+  .tl .hr span { position: absolute; left: 0; top: -7px; width: 30px; text-align: right; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  .tl .lane { position: absolute; left: 40px; right: 12px; top: 0; bottom: 0; }
+  .blk { position: absolute; overflow: hidden; }
+  .blk .lb { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .now { position: absolute; left: 34px; right: 6px; height: 0; }
+
+  /* week grid (shared geometry) */
+  .wk { position: relative; display: grid; grid-template-columns: 26px repeat(7, 1fr); }
+  .wk .dh { text-align: center; font-size: 11px; padding: 4px 0; }
+  .wk .dh small { display: block; font-size: 10px; opacity: .7; }
+  .wk .col { position: relative; }
+  .wk .hcol { position: relative; }
+  .wk .hcol span { position: absolute; right: 4px; font-size: 9.5px; transform: translateY(-6px); font-variant-numeric: tabular-nums; }
+  .wk .tot { text-align: center; font-size: 10.5px; padding: 3px 0; font-variant-numeric: tabular-nums; }
+
+  /* sheet (shared geometry) */
+  .scrim { position: absolute; inset: 0; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 18px 18px; }
+  .sheet .handle { width: 40px; height: 4px; border-radius: 2px; margin: 0 auto 10px; }
+  .sheet h3 { margin: 0 0 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+  .chip { padding: 4px 11px; font-size: 13px; }
+  .grp { font-size: 11.5px; margin-top: 2px; }
+  .seg { display: flex; margin: 6px 0 4px; }
+  .seg button { flex: 1; padding: 8px 0; font-size: 14px; }
+  .hint { font-size: 11.5px; margin: 0 0 8px; }
+  .row { display: flex; justify-content: space-between; font-size: 13.5px; padding: 9px 0; }
+  .acts { display: flex; gap: 8px; margin-top: 12px; }
+  .acts button { flex: 1; padding: 11px 0; font-size: 14px; }
+
+  /* =========================================================
+     A. 종이 잉크
+     ========================================================= */
+  .tA { --bg: #F5F6F3; --ink: #23262B; --band: #E3E4E0; --rule: #D6D8D3; --print: #7E827B;
+        --pen: #1F3A5F; --pencil: #7C807A; --red: #C8102E; --soft: #A7ABA4;
+        font-family: "IBM Plex Sans KR", sans-serif; }
+  .tA .hand { font-family: "Nanum Pen Script", cursive; }
+  .tA .top { background: var(--band); }
+  .tA .top .date b { font-size: 17px; font-weight: 700; }
+  .tA .top .date span { font-size: 12px; color: var(--print); }
+  .tA .tabs { border-bottom: 1px solid var(--rule); }
+  .tA .tabs a { color: var(--print); }
+  .tA .tabs a.on { color: var(--ink); font-weight: 700; box-shadow: inset 0 -2px 0 var(--ink); }
+  .tA .goalcard { margin: 12px 18px 4px; padding: 8px 0 10px; border-bottom: 1px solid var(--rule); }
+  .tA .goalcard .k { font-size: 11.5px; color: var(--print); }
+  .tA .goalcard .v { display: flex; justify-content: space-between; align-items: baseline; }
+  .tA .goalcard .v b { font-family: "Nanum Pen Script", cursive; font-size: 26px; font-weight: 400; color: var(--pen); }
+  .tA .goalcard .v span { font-size: 13px; color: var(--print); }
+  .tA .sum { margin: 0 18px; font-size: 12.5px; color: var(--print); display: flex; gap: 14px; padding: 6px 0; }
+  .tA .sum b { color: var(--ink); }
+  .tA .pending { margin: 4px 18px 8px; padding: 6px 10px; background: var(--band); }
+  .tA .pending > div:first-child { font-size: 12px; color: var(--print); }
+  .tA .pending button { border: 1px solid var(--ink); background: transparent; }
+  .tA .pending button.y { background: var(--ink); color: var(--bg); }
+  .tA .tl .hr { border-top: 1px solid var(--rule); }
+  .tA .tl .hr span { color: var(--print); }
+  .tA .blk { padding-left: 7px; }
+  .tA .blk .lb { font-family: "Nanum Pen Script", cursive; font-size: 19px; line-height: 1.1; margin-top: 2px; }
+  .tA .blk.rec { border-left: 3px solid var(--c); color: var(--c); }
+  .tA .blk.goal { border-left: 2px dashed var(--pencil); color: var(--pencil); }
+  .tA .blk::after { content: ""; position: absolute; left: -1px; bottom: 0; transform: translateX(-50%); border: 5px solid transparent; border-top: 7px solid var(--c); border-bottom: 0; }
+  .tA .blk.goal::after { border-top-color: var(--pencil); left: -1px; }
+  .tA .blk.foc { --c: var(--pen); } .tA .blk.wst { --c: var(--red); } .tA .blk.neu { --c: var(--soft); }
+  .tA .blk.live::after { display: none; }
+  .tA .blk.live { border-left-style: solid; }
+  .tA .now { border-top: 1.5px solid var(--red); }
+  .tA .now::before { content: "지금"; position: absolute; left: -32px; top: -8px; font-size: 10px; color: var(--red); }
+  .tA .timer { border-top: 1px solid var(--rule); background: var(--bg); }
+  .tA .timer .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+  .tA .timer button { background: var(--ink); color: var(--bg); }
+  .tA .bnav { border-top: 1px solid var(--rule); background: var(--band); }
+  .tA .bnav a { color: var(--print); } .tA .bnav a.on { color: var(--ink); font-weight: 700; }
+  .tA .wfocus { margin: 10px 14px 6px; display: flex; gap: 8px; align-items: baseline; }
+  .tA .wfocus span { font-size: 11.5px; color: var(--print); }
+  .tA .wfocus b { font-family: "Nanum Pen Script", cursive; font-size: 22px; font-weight: 400; color: var(--pen); }
+  .tA .filters { margin: 0 14px 6px; display: flex; gap: 12px; font-size: 12px; color: var(--print); }
+  .tA .filters .on { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .tA .wk { margin: 0 8px; }
+  .tA .wk .dh { background: var(--band); border-left: 1px solid var(--bg); }
+  .tA .wk .dh.today { background: var(--ink); color: var(--bg); }
+  .tA .wk .col { border-left: 1px solid var(--rule); background: repeating-linear-gradient(to bottom, var(--rule) 0, var(--rule) 1px, transparent 1px, transparent 15px); }
+  .tA .wk .hcol span { color: var(--print); }
+  .tA .wk .blk { padding: 0; left: 45% !important; width: 0 !important; }
+  .tA .wk .blk.rec { border-left-width: 3px; } .tA .wk .blk.goal { border-left-width: 2px; }
+  .tA .wk .blk::after { border-width: 4px; border-top-width: 5px; }
+  .tA .wk .blk.goal.split { left: 22% !important; } .tA .wk .blk.rec.split { left: 66% !important; }
+  .tA .wk .tot { font-family: "Nanum Pen Script", cursive; font-size: 16px; color: var(--pen); border-left: 1px solid var(--rule); }
+  .tA .wk .tot.w { color: var(--red); }
+  .tA .wk .tl-lbl { font-size: 10px; color: var(--print); text-align: right; padding-right: 3px; }
+  .tA .scrim { background: rgba(35,38,43,.35); }
+  .tA .sheet { background: var(--bg); border-top: 3px solid var(--ink); }
+  .tA .sheet .handle { background: var(--soft); }
+  .tA .sheet h3 { font-size: 15px; font-weight: 700; }
+  .tA .sheet h3 small { font-weight: 400; color: var(--print); margin-left: 6px; }
+  .tA .grp { color: var(--print); }
+  .tA .chip { border: 1px solid var(--rule); background: #fff; color: var(--ink); border-radius: 2px; }
+  .tA .chip.on { border-color: var(--pen); background: var(--pen); color: #fff; }
+  .tA .seg { border: 1.5px solid var(--ink); }
+  .tA .seg button { border: 0; background: transparent; color: var(--ink); }
+  .tA .seg button.on { background: var(--ink); color: var(--bg); }
+  .tA .seg button + button { border-left: 1.5px solid var(--ink); }
+  .tA .hint { color: var(--print); }
+  .tA .row { border-bottom: 1px solid var(--rule); }
+  .tA .row span:last-child { color: var(--print); }
+  .tA .acts button { border: 1.5px solid var(--ink); background: transparent; color: var(--ink); }
+  .tA .acts button.pri { background: var(--ink); color: var(--bg); }
+
+  /* =========================================================
+     B. 색면 시간표
+     ========================================================= */
+  .tB { --bg: #FFFFFF; --ink: #1B1E28; --sub: #6A7080; --line: #ECEEF2;
+        --foc: #0E7C66; --wst: #D1366F; --neu: #CFC8BA; --tint: #E6F2EF;
+        font-family: "Noto Sans KR", sans-serif; }
+  .tB .disp { font-family: "Black Han Sans", sans-serif; font-weight: 400; }
+  .tB .top { padding-top: 4px; }
+  .tB .top .date b { font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: -.5px; }
+  .tB .top .date span { font-size: 12px; color: var(--sub); }
+  .tB .tabs a { color: var(--sub); font-weight: 500; }
+  .tB .tabs a.on { color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px 0 var(--foc); }
+  .tB .goalcard { margin: 10px 16px 6px; padding: 10px 12px; background: var(--tint); border-left: 6px solid var(--foc); }
+  .tB .goalcard .k { font-size: 11.5px; color: var(--foc); font-weight: 700; }
+  .tB .goalcard .v { display: flex; justify-content: space-between; align-items: baseline; }
+  .tB .goalcard .v b { font-size: 16px; }
+  .tB .goalcard .v span { font-family: "Black Han Sans", sans-serif; font-size: 20px; color: var(--foc); }
+  .tB .sum { margin: 0 16px; display: flex; gap: 6px; }
+  .tB .sum span { flex: 1; padding: 6px 8px; font-size: 11.5px; color: #fff; }
+  .tB .sum span b { display: block; font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: 18px; }
+  .tB .sum .f { background: var(--foc); } .tB .sum .w { background: var(--wst); }
+  .tB .pending { margin: 8px 16px; }
+  .tB .pending > div:first-child { font-size: 12px; font-weight: 700; color: var(--sub); }
+  .tB .pending button { border: 0; background: var(--line); color: var(--ink); }
+  .tB .pending button.y { background: var(--foc); color: #fff; }
+  .tB .tl .hr span { font-family: "Black Han Sans", sans-serif; font-size: 15px; top: -9px; color: var(--ink); }
+  .tB .tl .hr { border-top: 1px solid var(--line); }
+  .tB .blk { border-radius: 3px; padding: 3px 7px; font-size: 12px; font-weight: 500; }
+  .tB .blk.rec { background: var(--c); color: #fff; }
+  .tB .blk.rec.neu { color: var(--ink); }
+  .tB .blk.goal { border: 2px solid var(--foc); color: var(--foc); background: repeating-linear-gradient(135deg, #fff 0 6px, var(--tint) 6px 12px); }
+  .tB .blk.foc { --c: var(--foc); } .tB .blk.wst { --c: var(--wst); } .tB .blk.neu { --c: var(--neu); }
+  .tB .blk.live { box-shadow: inset 0 -3px 0 rgba(255,255,255,.6); }
+  .tB .now { border-top: 2px solid var(--ink); }
+  .tB .now::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+  .tB .timer { background: var(--foc); color: #fff; }
+  .tB .timer .dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+  .tB .timer b { font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: 17px; }
+  .tB .timer button { background: #fff; color: var(--foc); font-weight: 700; }
+  .tB .bnav { border-top: 1px solid var(--line); }
+  .tB .bnav a { color: var(--sub); } .tB .bnav a.on { color: var(--ink); font-weight: 700; }
+  .tB .wfocus { margin: 8px 12px 6px; padding: 8px 10px; background: var(--tint); border-left: 6px solid var(--foc); font-size: 13px; }
+  .tB .wfocus span { color: var(--foc); font-weight: 700; font-size: 11.5px; display: block; }
+  .tB .filters { margin: 0 12px 6px; display: flex; gap: 6px; }
+  .tB .filters span { font-size: 12px; padding: 3px 10px; background: var(--line); color: var(--sub); }
+  .tB .filters span.on { background: var(--ink); color: #fff; }
+  .tB .wk { margin: 0 6px; }
+  .tB .wk .dh { font-weight: 700; }
+  .tB .wk .dh.today { color: var(--foc); box-shadow: inset 0 -3px 0 var(--foc); }
+  .tB .wk .col { border-left: 1px solid var(--line); }
+  .tB .wk .hcol span { font-family: "Black Han Sans", sans-serif; font-size: 11px; }
+  .tB .wk .blk { padding: 0; border-radius: 2px; left: 2px !important; right: 2px; width: auto !important; }
+  .tB .wk .blk.goal { border-width: 1.5px; }
+  .tB .wk .blk.goal.split { right: 52%; } .tB .wk .blk.rec.split { left: 50% !important; }
+  .tB .wk .tot { font-family: "Black Han Sans", sans-serif; font-size: 12px; color: var(--foc); }
+  .tB .wk .tot.w { color: var(--wst); }
+  .tB .wk .tl-lbl { font-size: 10px; color: var(--sub); text-align: right; padding-right: 3px; }
+  .tB .scrim { background: rgba(27,30,40,.45); }
+  .tB .sheet { background: #fff; border-radius: 18px 18px 0 0; }
+  .tB .sheet .handle { background: var(--line); }
+  .tB .sheet h3 { font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: 24px; }
+  .tB .sheet h3 small { font-family: "Noto Sans KR", sans-serif; font-size: 13px; color: var(--sub); margin-left: 6px; }
+  .tB .grp { color: var(--sub); font-weight: 700; }
+  .tB .chip { border: 0; background: var(--line); color: var(--ink); border-radius: 3px; }
+  .tB .chip.on { background: var(--foc); color: #fff; }
+  .tB .chip.w { box-shadow: inset 4px 0 0 var(--wst); } .tB .chip.n { box-shadow: inset 4px 0 0 var(--neu); }
+  .tB .seg { gap: 6px; }
+  .tB .seg button { border: 2px solid var(--foc); background: #fff; color: var(--foc); font-weight: 700; }
+  .tB .seg button.on { background: repeating-linear-gradient(135deg, #fff 0 6px, var(--tint) 6px 12px); }
+  .tB .seg button.rec.on { background: var(--foc); color: #fff; }
+  .tB .hint { color: var(--sub); }
+  .tB .row { border-bottom: 1px solid var(--line); }
+  .tB .row span:last-child { color: var(--sub); }
+  .tB .acts button { border: 0; background: var(--line); color: var(--ink); font-weight: 700; }
+  .tB .acts button.pri { background: var(--ink); color: #fff; }
+
+  /* =========================================================
+     C. 24시 다이얼
+     ========================================================= */
+  .tC { --bg: #172033; --ink: #E8ECF4; --sub: #8E99B0; --surf: #222D45; --line: #2E3A55;
+        --foc: #F2B134; --wst: #FF7A90; --neu: #56627E;
+        font-family: "Gowun Dodum", sans-serif; }
+  .tC .top .date b { font-size: 18px; }
+  .tC .top .date span { font-size: 12px; color: var(--sub); }
+  .tC .tabs { gap: 4px; padding: 0 12px; }
+  .tC .tabs a { color: var(--sub); border-radius: 14px; font-size: 12px; padding: 6px 0; }
+  .tC .tabs a.on { background: var(--surf); color: var(--ink); }
+  .tC .goalcard { margin: 10px 16px 0; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .tC .goalcard .k { color: var(--sub); font-size: 11.5px; display: block; }
+  .tC .goalcard .ring { width: 38px; height: 38px; border-radius: 50%; background: conic-gradient(var(--foc) 0 40%, var(--line) 40% 100%); display: grid; place-items: center; font-size: 10.5px; }
+  .tC .goalcard .ring i { width: 28px; height: 28px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-style: normal; }
+  .tC .dialwrap { display: flex; justify-content: center; margin: 4px 0 0; }
+  .tC .legend { display: flex; justify-content: center; gap: 14px; font-size: 11.5px; color: var(--sub); margin-top: 2px; }
+  .tC .legend i { display: inline-block; width: 14px; height: 6px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+  .tC .pending { margin: 10px 16px; padding: 10px 12px; background: var(--surf); border-radius: 14px; }
+  .tC .pending > div:first-child { font-size: 12px; color: var(--sub); }
+  .tC .pending button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 12px; }
+  .tC .pending button.y { background: var(--foc); border-color: var(--foc); color: #1A1A1A; }
+  .tC .timer { margin: 0 12px 6px; border-radius: 22px; background: var(--surf); }
+  .tC .timer .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--foc); }
+  .tC .timer b { color: var(--foc); }
+  .tC .timer button { background: var(--foc); color: #1A1A1A; border-radius: 14px; }
+  .tC .bnav { border-top: 1px solid var(--line); }
+  .tC .bnav a { color: var(--sub); } .tC .bnav a.on { color: var(--ink); }
+  .tC .wfocus { margin: 8px 14px 4px; font-size: 13px; }
+  .tC .wfocus span { display: block; font-size: 11.5px; color: var(--sub); }
+  .tC .filters { margin: 4px 14px 6px; display: flex; gap: 6px; }
+  .tC .filters span { font-size: 12px; padding: 3px 11px; border-radius: 12px; border: 1px solid var(--line); color: var(--sub); }
+  .tC .filters span.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .tC .wk { margin: 0 8px; }
+  .tC .wk .dh { color: var(--sub); }
+  .tC .wk .dh.today { color: var(--bg); background: var(--foc); border-radius: 10px; }
+  .tC .wk .hcol span { color: var(--sub); }
+  .tC .wk .col::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dotted var(--line); }
+  .tC .wk .blk { border-radius: 6px; left: 22% !important; width: 56% !important; }
+  .tC .wk .blk.rec { background: var(--c); }
+  .tC .wk .blk.goal { border: 1.5px dashed var(--foc); }
+  .tC .wk .blk.goal.split { left: 6% !important; width: 40% !important; } .tC .wk .blk.rec.split { left: 54% !important; width: 40% !important; }
+  .tC .wk .blk.foc { --c: var(--foc); } .tC .wk .blk.wst { --c: var(--wst); } .tC .wk .blk.neu { --c: var(--neu); }
+  .tC .wk .tot { font-size: 11px; color: var(--foc); }
+  .tC .wk .tot.w { color: var(--wst); }
+  .tC .wk .tl-lbl { font-size: 10px; color: var(--sub); text-align: right; padding-right: 3px; }
+  .tC .tl .hr { border-top: 1px solid var(--line); }
+  .tC .tl .hr span { color: var(--sub); }
+  .tC .tl .blk { border-radius: 8px; padding: 3px 8px; font-size: 12px; }
+  .tC .tl .blk.rec { background: var(--c); color: #1A1A1A; }
+  .tC .tl .blk.goal { border: 1.5px dashed var(--foc); color: var(--foc); }
+  .tC .tl .blk.foc { --c: var(--foc); } .tC .tl .blk.wst { --c: var(--wst); } .tC .tl .blk.neu { --c: var(--neu); }
+  .tC .scrim { background: rgba(8,12,22,.55); }
+  .tC .sheet { background: var(--surf); border-radius: 26px 26px 0 0; }
+  .tC .sheet .handle { background: var(--line); }
+  .tC .sheet h3 { font-size: 19px; font-weight: 400; }
+  .tC .sheet h3 small { font-size: 13px; color: var(--sub); margin-left: 6px; }
+  .tC .grp { color: var(--sub); }
+  .tC .chip { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 16px; }
+  .tC .chip.on { background: var(--foc); border-color: var(--foc); color: #1A1A1A; }
+  .tC .seg { background: var(--bg); border-radius: 22px; padding: 4px; }
+  .tC .seg button { border: 0; border-radius: 18px; background: transparent; color: var(--sub); }
+  .tC .seg button.on { background: transparent; color: var(--foc); box-shadow: inset 0 0 0 1.5px var(--foc); }
+  .tC .hint { color: var(--sub); text-align: center; }
+  .tC .row { border-bottom: 1px solid var(--line); }
+  .tC .row span:last-child { color: var(--sub); }
+  .tC .acts button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 22px; }
+  .tC .acts button.pri { background: var(--foc); border-color: var(--foc); color: #1A1A1A; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tC .hand-now { transform-origin: 130px 130px; animation: none; }
+  }
+  @media (max-width: 420px) { .phones { justify-content: center; } }
+</style>
+</head>
+<body>
+<div class="doc">
+  <header>
+    <h1>디자인 시안 3종 — 주요 화면</h1>
+    <p>와이어프레임 v0.2(<a href="09-wireframes.html">09-wireframes.html</a>)의 오늘 보기(S-01), Weekly(S-02), 입력 시트(P-02)에 세 가지 시각 방향을 입혔습니다. 화면 구조와 기능은 같고, 색·글꼴·도형으로 "목표/기록·집중/낭비/일반"을 어떻게 구분하는지가 다릅니다.</p>
+    <p>예시 상황: 12월 1일(화) 13:40, 자소서 목표 시간(13~16시)에 타이머를 켜고 작업 중.</p>
+  </header>
+
+  <!-- ===================== A ===================== -->
+  <section class="concept" id="A">
+    <h2>A. 종이 잉크</h2>
+    <p class="why">쓰던 종이 다이어리를 그대로 옮긴 방향. 다이어리의 회색 머리띠와 줄 간격을 살리고, 기록은 남색 펜 화살표, 목표는 연필 점선 화살표, 낭비는 빨간 펜으로 긋습니다. 사용자가 적은 글자는 손글씨체라 "내가 쓴 다이어리" 느낌이 남습니다.</p>
+    <div class="tokens">
+      <span class="sw"><i style="background:#F5F6F3"></i>종이 #F5F6F3</span>
+      <span class="sw"><i style="background:#E3E4E0"></i>인쇄 회색 #E3E4E0</span>
+      <span class="sw"><i style="background:#1F3A5F"></i>펜(집중 기록) #1F3A5F</span>
+      <span class="sw"><i style="background:#7C807A"></i>연필(목표) #7C807A</span>
+      <span class="sw"><i style="background:#C8102E"></i>빨간 펜(낭비·지금) #C8102E</span>
+      <span>글꼴: IBM Plex Sans KR(인쇄) + Nanum Pen Script(손글씨)</span>
+    </div>
+    <div class="phones">
+      <figure><div class="phone tA" id="A-today"></div><figcaption><b>오늘 보기</b> — 화살표 길이가 곧 시간. 13시 칸은 목표(연필 점선)와 기록(펜)이 좌우로 나란히.</figcaption></figure>
+      <figure><div class="phone tA" id="A-week"></div><figcaption><b>Weekly</b> — 종이 Weekly 페이지와 같은 줄 간격·회색 요일 띠. 합계는 손글씨.</figcaption></figure>
+      <figure><div class="phone tA" id="A-sheet"></div><figcaption><b>입력 시트</b> — 목표/기록 선택은 펜으로 그은 듯한 각진 2칸 버튼.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ===================== B ===================== -->
+  <section class="concept" id="B">
+    <h2>B. 색면 시간표</h2>
+    <p class="why">하루가 몇 가지 색으로 채워졌는지 한눈에 보는 방향. 굵은 시각 숫자(Black Han Sans)가 세로 축을 잡고, 집중은 청록, 낭비는 자홍, 일반은 모래색 면으로 칠합니다. 목표는 같은 색 테두리 + 사선 무늬라 "아직 칠하지 않은 칸"으로 읽힙니다.</p>
+    <div class="tokens">
+      <span class="sw"><i style="background:#FFFFFF"></i>바탕 #FFFFFF</span>
+      <span class="sw"><i style="background:#1B1E28"></i>잉크 #1B1E28</span>
+      <span class="sw"><i style="background:#0E7C66"></i>집중 #0E7C66</span>
+      <span class="sw"><i style="background:#D1366F"></i>낭비 #D1366F</span>
+      <span class="sw"><i style="background:#CFC8BA"></i>일반 #CFC8BA</span>
+      <span>글꼴: Black Han Sans(숫자·제목) + Noto Sans KR(본문)</span>
+    </div>
+    <div class="phones">
+      <figure><div class="phone tB" id="B-today"></div><figcaption><b>오늘 보기</b> — 집중/낭비 합계를 색 막대로 먼저 보여주고, 타임라인은 색면.</figcaption></figure>
+      <figure><div class="phone tB" id="B-week"></div><figcaption><b>Weekly</b> — 7일이 색 모자이크로 보여 낭비(자홍)가 몰린 시간대가 바로 드러남.</figcaption></figure>
+      <figure><div class="phone tB" id="B-sheet"></div><figcaption><b>입력 시트</b> — 목표 버튼은 사선 무늬, 기록 버튼은 꽉 찬 색으로 결과 모양을 미리 보여줌.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ===================== C ===================== -->
+  <section class="concept" id="C">
+    <h2>C. 24시 다이얼</h2>
+    <p class="why">오늘을 04시에서 시작하는 24시간 시계로 보여주는 방향. 바깥 고리는 목표, 안쪽 고리는 기록이라 "계획한 만큼 채웠나"가 원 하나로 보입니다. 피드백을 쓰는 밤에 눈이 편하도록 남색 바탕, 집중은 호박색, 낭비는 분홍.</p>
+    <div class="tokens">
+      <span class="sw"><i style="background:#172033"></i>밤 남색 #172033</span>
+      <span class="sw"><i style="background:#222D45"></i>면 #222D45</span>
+      <span class="sw"><i style="background:#F2B134"></i>집중 #F2B134</span>
+      <span class="sw"><i style="background:#FF7A90"></i>낭비 #FF7A90</span>
+      <span class="sw"><i style="background:#56627E"></i>일반 #56627E</span>
+      <span>글꼴: Gowun Dodum 하나로 통일</span>
+    </div>
+    <div class="phones">
+      <figure><div class="phone tC" id="C-today"></div><figcaption><b>오늘 보기</b> — 시계 바늘이 지금(13:40). 바깥 점선 호 = 목표, 안쪽 채운 호 = 기록. 상세 시간표는 다이얼을 누르면 펼침.</figcaption></figure>
+      <figure><div class="phone tC" id="C-week"></div><figcaption><b>Weekly</b> — 둥근 캡슐 막대. 목표는 점선 캡슐, 기록은 채운 캡슐.</figcaption></figure>
+      <figure><div class="phone tC" id="C-sheet"></div><figcaption><b>입력 시트</b> — 둥근 알약형 버튼, 어두운 면 위에 호박색 한 가지로 강조.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="concept">
+    <h2>비교</h2>
+    <table class="cmp">
+      <tr><th></th><th>A. 종이 잉크</th><th>B. 색면 시간표</th><th>C. 24시 다이얼</th></tr>
+      <tr><td>다이어리와의 연속성</td><td>가장 높음 (종이 그대로)</td><td>중간 (시간표 구조만)</td><td>낮음 (새로운 시각화)</td></tr>
+      <tr><td>목표/기록 구분</td><td>연필 점선 vs 펜 실선</td><td>사선 테두리 vs 꽉 찬 색</td><td>바깥 점선 고리 vs 안쪽 채운 고리</td></tr>
+      <tr><td>집중/낭비 한눈에</td><td>보통 (선 색만 다름)</td><td>가장 좋음 (색 면적)</td><td>좋음 (고리 색)</td></tr>
+      <tr><td>오늘 하루 전체 보기</td><td>스크롤 필요</td><td>스크롤 필요</td><td>한 화면에 24시간</td></tr>
+      <tr><td>위젯과의 어울림</td><td>주간 타임테이블 위젯이 종이 느낌</td><td>색 모자이크 위젯이 작아도 잘 읽힘</td><td>오늘 위젯을 다이얼로 만들기 좋음</td></tr>
+      <tr><td>주의할 점</td><td>손글씨체는 긴 문장에서 읽기 어려움 → 라벨·짧은 값에만</td><td>색이 많아 카테고리 색 선택 규칙 필요</td><td>짧은 블록(30분 이하)은 호가 작아 탭하기 어려움</td></tr>
+    </table>
+    <p class="why" style="margin-top:12px">섞어서 쓸 수도 있습니다. 예: A의 화면 + C의 다이얼을 오늘 위젯으로, 또는 B의 색 규칙 + A의 손글씨 라벨.</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  // ---------- 예시 데이터 (시간 = 04~28, 28은 다음날 04시) ----------
+  var NOW = 13 + 40 / 60;
+  var today = [
+    { s: 4, e: 7, t: '수면', k: 'rec', c: 'neu' },
+    { s: 7, e: 8, t: '영어 단어', k: 'goal', c: 'foc' },
+    { s: 8, e: 9, t: '이동', k: 'rec', c: 'neu' },
+    { s: 9, e: 11, t: '○○수업', k: 'rec', c: 'foc' },
+    { s: 11, e: 12.5, t: '팀플 기획미팅', k: 'rec', c: 'foc' },
+    { s: 12.5, e: 13, t: '유튜브', k: 'rec', c: 'wst' },
+    { s: 13, e: NOW, t: '자소서', k: 'rec', c: 'foc', live: true },
+    { s: 13, e: 16, t: '자소서 신규 문항', k: 'goal', c: 'foc' },
+    { s: 20, e: 21, t: '영어 리스닝', k: 'goal', c: 'foc' }
+  ];
+  var week = [
+    [{ s: 4, e: 10, k: 'rec', c: 'neu' }, { s: 11, e: 15, k: 'rec', c: 'foc' }, { s: 15, e: 17, k: 'rec', c: 'wst' }, { s: 19, e: 21, k: 'rec', c: 'foc' }, { s: 23, e: 26, k: 'rec', c: 'wst' }],
+    [{ s: 4, e: 7.5, k: 'rec', c: 'neu' }, { s: 9, e: 12, k: 'goal', c: 'foc' }, { s: 9, e: 12, k: 'rec', c: 'foc' }, { s: 13, e: 16, k: 'rec', c: 'foc' }, { s: 20, e: 21, k: 'goal', c: 'foc' }, { s: 20, e: 21, k: 'rec', c: 'foc' }, { s: 22, e: 23, k: 'rec', c: 'wst' }, { s: 24, e: 28, k: 'rec', c: 'neu' }],
+    today,
+    [{ s: 7, e: 8, k: 'goal', c: 'foc' }, { s: 9, e: 12, k: 'goal', c: 'foc' }, { s: 14, e: 17, k: 'goal', c: 'foc' }, { s: 20, e: 21, k: 'goal', c: 'foc' }],
+    [{ s: 7, e: 8, k: 'goal', c: 'foc' }, { s: 13, e: 16, k: 'goal', c: 'foc' }],
+    [{ s: 7, e: 8, k: 'goal', c: 'foc' }, { s: 10, e: 12, k: 'goal', c: 'foc' }],
+    []
+  ];
+  var DAYS = [['일', '11/29'], ['월', '11/30'], ['화', '12/1'], ['수', '12/2'], ['목', '12/3'], ['금', '12/4'], ['토', '12/5']];
+  var TOT = [['6h', '5h'], ['7h', '1h'], ['3h', '½h'], ['', ''], ['', ''], ['', ''], ['', '']];
+
+  function pad(h) { h = Math.floor(h) % 24; return (h < 10 ? '0' : '') + h; }
+  function overlaps(a, b) { return a.s < b.e && b.s < a.e; }
+  function sides(list) {
+    list.forEach(function (b) {
+      b.split = list.some(function (o) { return o !== b && o.k !== b.k && overlaps(o, b); });
+    });
+  }
+
+  // ---------- 세로 타임라인 ----------
+  function timeline(list, from, to, rowH) {
+    sides(list);
+    var h = '<div class="tl" style="height:' + ((to - from) * rowH) + 'px">';
+    for (var i = from; i < to; i++) h += '<div class="hr" style="top:' + ((i - from) * rowH) + 'px;height:' + rowH + 'px"><span>' + pad(i) + '</span></div>';
+    h += '<div class="lane">';
+    list.forEach(function (b) {
+      var s = Math.max(b.s, from), e = Math.min(b.e, to);
+      if (e <= s) return;
+      var left = 0, width = 100;
+      if (b.split) { if (b.k === 'goal') { width = 48; } else { left = 52; width = 48; } }
+      h += '<div class="blk ' + b.k + ' ' + b.c + (b.live ? ' live' : '') + '" style="top:' + ((s - from) * rowH) + 'px;height:' + ((e - s) * rowH) + 'px;left:' + left + '%;width:' + width + '%">' +
+           '<span class="lb">' + (b.t || '') + (b.k === 'goal' ? ' · 목표' : '') + '</span></div>';
+    });
+    h += '</div>';
+    if (NOW > from && NOW < to) h += '<div class="now" style="top:' + ((NOW - from) * rowH) + 'px"></div>';
+    return h + '</div>';
+  }
+
+  // ---------- 주간 그리드 ----------
+  function weekGrid(rowH) {
+    var from = 4, to = 28, H = (to - from) * rowH;
+    var h = '<div class="wk"><div></div>';
+    DAYS.forEach(function (d, i) { h += '<div class="dh' + (i === 2 ? ' today' : '') + '">' + d[0] + '<small>' + d[1] + '</small></div>'; });
+    h += '<div class="hcol" style="height:' + H + 'px">';
+    [4, 8, 12, 16, 20, 24].forEach(function (x) { h += '<span style="top:' + ((x - from) * rowH) + 'px">' + pad(x) + '</span>'; });
+    h += '</div>';
+    week.forEach(function (list) {
+      sides(list);
+      h += '<div class="col" style="height:' + H + 'px">';
+      list.forEach(function (b) {
+        h += '<div class="blk ' + b.k + ' ' + b.c + (b.split ? ' split' : '') + (b.live ? ' live' : '') + '" style="top:' + ((b.s - from) * rowH) + 'px;height:' + ((Math.min(b.e, to) - b.s) * rowH) + 'px;left:0;width:100%"></div>';
+      });
+      h += '</div>';
+    });
+    h += '<div class="tl-lbl">집중</div>'; TOT.forEach(function (t) { h += '<div class="tot">' + t[0] + '</div>'; });
+    h += '<div class="tl-lbl">낭비</div>'; TOT.forEach(function (t) { h += '<div class="tot w">' + t[1] + '</div>'; });
+    return h + '</div>';
+  }
+
+  // ---------- 24시 다이얼 ----------
+  function polar(cx, cy, r, hour) { var a = ((hour - 4) / 24) * 2 * Math.PI - Math.PI / 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+  function arc(cx, cy, r, s, e) {
+    var p1 = polar(cx, cy, r, s), p2 = polar(cx, cy, r, e), large = (e - s) > 12 ? 1 : 0;
+    return 'M' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+  }
+  function dial() {
+    var cx = 130, cy = 130, col = { foc: '#F2B134', wst: '#FF7A90', neu: '#56627E' };
+    var s = '<svg width="260" height="260" viewBox="0 0 260 260" role="img" aria-label="오늘 24시간 다이얼: 바깥 고리 목표, 안쪽 고리 기록">';
+    s += '<circle cx="130" cy="130" r="112" fill="none" stroke="#222D45" stroke-width="16"/>';
+    s += '<circle cx="130" cy="130" r="88" fill="none" stroke="#222D45" stroke-width="20"/>';
+    for (var h = 4; h < 28; h++) {
+      var a = polar(cx, cy, 124, h), b = polar(cx, cy, h % 6 === 4 ? 130 : 127, h);
+      s += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="#8E99B0" stroke-width="1"/>';
+    }
+    [[4, '04'], [10, '10'], [16, '16'], [22, '22']].forEach(function (x) {
+      var p = polar(cx, cy, 66, x[0]);
+      s += '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 4).toFixed(1) + '" fill="#8E99B0" font-size="11" text-anchor="middle">' + x[1] + '</text>';
+    });
+    today.forEach(function (b) {
+      if (b.k === 'goal') s += '<path d="' + arc(cx, cy, 112, b.s, b.e) + '" fill="none" stroke="#F2B134" stroke-width="14" stroke-dasharray="3 3" opacity=".9"/>';
+      else s += '<path d="' + arc(cx, cy, 88, b.s + 0.04, b.e - 0.04) + '" fill="none" stroke="' + col[b.c] + '" stroke-width="20"/>';
+    });
+    var n1 = polar(cx, cy, 40, NOW), n2 = polar(cx, cy, 124, NOW);
+    s += '<line class="hand-now" x1="' + n1[0].toFixed(1) + '" y1="' + n1[1].toFixed(1) + '" x2="' + n2[0].toFixed(1) + '" y2="' + n2[1].toFixed(1) + '" stroke="#E8ECF4" stroke-width="2" stroke-linecap="round"/>';
+    s += '<text x="130" y="122" fill="#8E99B0" font-size="11" text-anchor="middle">오늘 집중</text>';
+    s += '<text x="130" y="146" fill="#E8ECF4" font-size="22" text-anchor="middle">3시간 10분</text>';
+    return s + '</svg>';
+  }
+
+  // ---------- 화면 템플릿 ----------
+  var STATUS = '<div class="status"><span>13:40</span><span>5G ▮▮▮ 82%</span></div>';
+  function tabs(on) {
+    var names = ['오늘', 'Weekly', 'Daily', 'Tracker', 'Feedback'];
+    return '<nav class="tabs" aria-label="주간 페이지">' + names.map(function (n, i) { return '<a href="#" class="' + (i === on ? 'on' : '') + '">' + n + '</a>'; }).join('') + '</nav>';
+  }
+  var BNAV = '<nav class="bnav" aria-label="하단 메뉴"><a href="#" class="on">다이어리</a><a href="#">통계</a><a href="#">설정</a></nav>';
+  var TIMER = '<div class="timer"><span class="dot" aria-hidden="true"></span><span class="what">공부 · 자소서 신규 문항</span><b>00:40:12</b><button>정지</button></div>';
+  var PENDING = '<section class="pending"><div>확인 안 된 목표</div><div class="pi"><span>07–08 영어 단어</span><button class="y">했음</button><button>안 했음</button></div></section>';
+
+  function todayScreen(theme) {
+    var head = '<header class="top"><div class="date"><b>12월 1일 화요일</b><span>12월 1주차</span></div><button class="bell" aria-label="이 페이지 알림 설정">🔔</button></header>';
+    var goal, sum, body;
+    if (theme === 'C') {
+      goal = '<section class="goalcard"><div><span class="k">이번 달 집중 목표</span>자소서 10개 제출</div><div class="ring" aria-label="4/10"><i>4/10</i></div></section>';
+      body = '<div class="dialwrap">' + dial() + '</div><div class="legend"><span><i style="border:1.5px dashed #F2B134"></i>목표</span><span><i style="background:#F2B134"></i>집중</span><span><i style="background:#FF7A90"></i>낭비</span><span><i style="background:#56627E"></i>일반</span></div>' + PENDING;
+      return '<div class="screen">' + STATUS + head + tabs(0) + '<div class="scroll">' + goal + body + '</div>' + TIMER + BNAV + '</div>';
+    }
+    if (theme === 'A') {
+      goal = '<section class="goalcard"><div class="k">이번 달 집중 목표</div><div class="v"><b>자소서 10개 제출</b><span>4 / 10</span></div></section>';
+      sum = '<div class="sum"><span>집중 <b>3시간 10분</b></span><span>낭비 <b>30분</b></span><span>목표 <b>5시간</b></span></div>';
+    } else {
+      goal = '<section class="goalcard"><div class="k">이번 달 집중 목표</div><div class="v"><b>자소서 10개 제출</b><span>4/10</span></div></section>';
+      sum = '<div class="sum"><span class="f">집중<b>3:10</b></span><span class="w">낭비<b>0:30</b></span></div>';
+    }
+    body = PENDING + '<div style="padding:10px 0 0">' + timeline(today.slice(), 6, 18, theme === 'B' ? 30 : 28) + '</div>';
+    return '<div class="screen">' + STATUS + head + tabs(0) + '<div class="scroll">' + goal + sum + body + '</div>' + TIMER + BNAV + '</div>';
+  }
+
+  function weekScreen(theme) {
+    var head = '<header class="top"><div class="date"><b>12월 1주차</b><span>11/29 – 12/5</span></div><button class="bell" aria-label="이 페이지 알림 설정">🔔</button></header>';
+    var wf = '<div class="wfocus"><span>Weekly focus</span><b>A사·B사 자소서 완성</b></div>';
+    var fl = '<div class="filters"><span class="on">전체</span><span>목표</span><span>기록</span></div>';
+    return '<div class="screen">' + STATUS + head + tabs(1) + '<div class="scroll">' + wf + fl + weekGrid(15) + '</div>' + BNAV + '</div>';
+  }
+
+  function sheetScreen(theme) {
+    var bg = '<div class="screen" aria-hidden="true">' + STATUS + '<header class="top"><div class="date"><b>12월 1일 화요일</b></div></header>' + tabs(0) +
+             '<div class="scroll" style="padding-top:10px">' + timeline(today.slice(), 8, 18, 30) + '</div></div>';
+    var sheet =
+      '<div class="scrim"></div>' +
+      '<div class="sheet" role="dialog" aria-label="입력">' +
+        '<div class="handle"></div>' +
+        '<h3>13:00 – 16:00<small>3시간</small></h3>' +
+        '<div class="grp">집중</div><div class="chips"><button class="chip on">공부</button><button class="chip">업무</button><button class="chip">독서</button></div>' +
+        '<div class="grp">낭비</div><div class="chips"><button class="chip w">SNS</button><button class="chip w">유튜브</button></div>' +
+        '<div class="grp">일반</div><div class="chips"><button class="chip n">수면</button><button class="chip n">식사</button><button class="chip n">이동</button><button class="chip">+ 새 카테고리</button></div>' +
+        '<div class="seg" role="group" aria-label="목표 또는 기록"><button class="on" aria-pressed="true">목표</button><button class="rec" aria-pressed="false">기록</button></div>' +
+        '<p class="hint">최근에 고른 값(목표)으로 시작해요</p>' +
+        '<div class="row"><span>제목</span><span>자소서 신규 문항</span></div>' +
+        '<div class="row"><span>반복</span><span>안 함</span></div>' +
+        '<div class="row"><span>알림</span><span>시작할 때 · 끝날 때</span></div>' +
+        '<div class="acts"><button>취소</button><button class="pri">목표 저장</button></div>' +
+      '</div>';
+    return bg + sheet;
+  }
+
+  ['A', 'B', 'C'].forEach(function (t) {
+    document.getElementById(t + '-today').innerHTML = todayScreen(t);
+    document.getElementById(t + '-week').innerHTML = weekScreen(t);
+    document.getElementById(t + '-sheet').innerHTML = sheetScreen(t);
+  });
+})();
+</script>
+</body>
+</html>

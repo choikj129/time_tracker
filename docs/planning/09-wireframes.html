@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화면 기획서 (와이어프레임)</title>
+<style>
+  body { font-family: system-ui, "Malgun Gothic", sans-serif; margin: 0; color: #111; background: #fff; font-size: 14px; line-height: 1.45; }
+  header.doc { padding: 16px 24px; border-bottom: 2px solid #111; }
+  header.doc h1 { margin: 0 0 4px; font-size: 22px; }
+  .legend span { display: inline-block; margin-right: 16px; }
+  main { display: flex; }
+  nav.toc { width: 220px; flex: none; border-right: 1px solid #ccc; padding: 12px 16px; position: sticky; top: 0; height: 100vh; overflow: auto; box-sizing: border-box; font-size: 13px; }
+  nav.toc a { display: block; color: #111; text-decoration: none; padding: 2px 0; }
+  nav.toc a:hover { text-decoration: underline; }
+  nav.toc b { display: block; margin-top: 10px; }
+  .content { flex: 1; padding: 0 24px 80px; min-width: 0; }
+  section.scr { border-bottom: 1px dashed #999; padding: 24px 0; }
+  section.scr h2 { margin: 0 0 4px; font-size: 18px; }
+  section.scr .sub { color: #555; margin-bottom: 12px; }
+  .row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  .phone { width: 330px; flex: none; border: 2px solid #111; border-radius: 22px; padding: 10px; box-sizing: border-box; position: relative; background: #fff; }
+  .phone.dim { background: #bbb; }
+  .bar { border: 1px solid #111; padding: 4px 6px; margin: 4px 0; display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .box { border: 1px solid #777; padding: 6px; margin: 6px 0; }
+  .box.dash { border-style: dashed; }
+  .lbl { font-size: 11px; color: #555; }
+  .btn { display: inline-block; border: 1px solid #111; background: #e6e6e6; color: #111; padding: 1px 6px; margin: 1px; text-decoration: none; font-size: 12px; border-radius: 3px; cursor: pointer; }
+  .btn:hover { background: #ccc; }
+  .btn.pri { background: #111; color: #fff; }
+  .chip { display: inline-block; border: 1px solid #777; border-radius: 10px; padding: 0 6px; font-size: 12px; margin: 1px; }
+  .chip.on { background: #111; color: #fff; }
+  .m { display: inline-block; min-width: 16px; height: 16px; line-height: 16px; border-radius: 8px; background: #d00; color: #fff; font-size: 10px; text-align: center; font-weight: 700; vertical-align: middle; margin-right: 2px; }
+  .tabs { display: flex; border: 1px solid #111; margin: 4px 0; }
+  .tabs a, .tabs span { flex: 1; text-align: center; font-size: 11px; padding: 3px 0; border-right: 1px solid #111; color: #111; text-decoration: none; }
+  .tabs a:last-child, .tabs span:last-child { border-right: 0; }
+  .tabs .on { background: #111; color: #fff; }
+  .bottom { display: flex; border-top: 2px solid #111; margin-top: 8px; padding-top: 4px; }
+  .bottom a { flex: 1; text-align: center; font-size: 12px; color: #111; text-decoration: none; }
+  .bottom a.on { font-weight: 700; text-decoration: underline; }
+  .timer { border: 2px solid #111; background: #eee; padding: 4px 6px; margin-top: 6px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .tl { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .tl td { border: 1px solid #bbb; height: 18px; padding: 0 3px; vertical-align: top; }
+  .tl td.h { width: 22px; color: #555; text-align: right; }
+  .tl td.arrow { border-left: 3px solid #111; background: #f2f2f2; }
+  .tl td.arrow.w { border-left: 3px dashed #111; background: #fff; }
+  .tl td.plan { border: 1px solid #111; border-left: 3px double #111; background: #fff; color: #333; }
+  .tl td.plan.done { border-style: solid; }
+  .wk td.p { outline: 1px solid #111; outline-offset: -2px; background: #fff; }
+  .mini { display: grid; gap: 1px; background: #fff; }
+  .mini i { display: block; height: 5px; border: 1px solid #eee; }
+  .mini i.a { background: #777; border-color: #777; }
+  .mini i.w { background: repeating-linear-gradient(45deg,#fff,#fff 1px,#777 1px,#777 2px); border-color: #999; }
+  .mini i.p { border: 1px solid #111; background: #fff; }
+  .mini i.now { border-top: 2px solid #d00; }
+  .variant { border: 1px dashed #111; padding: 6px; margin: 4px 0; font-size: 12px; }
+  .wk { width: 100%; border-collapse: collapse; font-size: 10px; table-layout: fixed; }
+  .wk td, .wk th { border: 1px solid #bbb; height: 14px; padding: 0 1px; text-align: center; }
+  .wk td.a { background: #ccc; }
+  .wk td.wz { background: repeating-linear-gradient(45deg,#fff,#fff 3px,#aaa 3px,#aaa 4px); }
+  .wk th.today { background: #111; color: #fff; }
+  .sheet { position: absolute; left: 6px; right: 6px; bottom: 6px; background: #fff; border: 2px dashed #111; border-radius: 14px 14px 4px 4px; padding: 10px; }
+  .dialog { position: absolute; left: 20px; right: 20px; top: 120px; background: #fff; border: 2px dashed #111; padding: 10px; }
+  .field { border-bottom: 1px solid #999; padding: 4px 0; font-size: 12px; display: flex; justify-content: space-between; gap: 6px; }
+  .field .v { color: #555; }
+  .chk { font-size: 12px; margin: 2px 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .grid2 .box { margin: 0; min-height: 70px; font-size: 11px; }
+  table.desc { border-collapse: collapse; flex: 1; min-width: 420px; font-size: 13px; }
+  table.desc th, table.desc td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; }
+  table.desc th { background: #eee; }
+  table.desc td:first-child { width: 28px; text-align: center; }
+  table.desc td:nth-child(2) { width: 110px; font-weight: 600; }
+  table.desc td:nth-child(4) { width: 100px; }
+  table.desc.plain td:first-child { width: 120px; text-align: left; font-weight: 600; }
+  table.desc.plain td:nth-child(2) { width: auto; font-weight: 400; }
+  table.desc a { color: #111; }
+  .flowmap { font-family: Consolas, monospace; font-size: 12.5px; white-space: pre; border: 1px solid #999; padding: 12px; overflow: auto; background: #fafafa; }
+  .note { border-left: 4px solid #111; padding: 6px 10px; background: #f4f4f4; margin: 8px 0; }
+  .noti { border: 1px solid #111; border-radius: 8px; padding: 6px; margin: 6px 0; font-size: 12px; background: #f7f7f7; }
+  .widget { border: 2px solid #111; border-radius: 14px; padding: 8px; font-size: 11px; width: 300px; box-sizing: border-box; }
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 60px; border-bottom: 1px solid #111; }
+  .bars div { flex: 1; background: #999; }
+  .heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .heat span { border: 1px solid #999; height: 16px; font-size: 9px; text-align: center; }
+  .heat span.l1 { background: #ddd; } .heat span.l2 { background: #aaa; } .heat span.l3 { background: #666; color: #fff; }
+  .q { border: 1px solid #777; padding: 4px; margin: 4px 0; font-size: 12px; }
+  .oxx a { margin-right: 2px; }
+  :target { outline: 3px solid #d00; outline-offset: 6px; }
+  @media (max-width: 900px) { nav.toc { display: none; } .content { padding: 0 12px 60px; } table.desc { min-width: 0; } }
+</style>
+</head>
+<body>
+
+<header class="doc">
+  <h1>Time Tracker 화면 기획서 (와이어프레임 v0.2)</h1>
+  <div>v0.2 (2026-11-30): 목표/기록 선택 입력, 목표 ✓ 확인·자동 확정, 카테고리 타입별 입력 폼, 카테고리 즉시 수정, 주간 타임테이블 위젯 · 월간 위젯은 S-08 캘린더 모양</div>
+  <div>2026-11-30 · 스타일 없는 저해상도 목업. 실제 디자인·문구·간격은 UI 단계에서 확정. 기준 문서: <a href="05-screens-ia.md">05-screens-ia.md</a>, <a href="04-feature-spec.md">04-feature-spec.md</a></div>
+  <div class="legend" style="margin-top:6px">
+    <span><span class="m">1</span> 설명 번호 (오른쪽 표)</span>
+    <span><span class="btn">버튼</span> 클릭하면 연결된 화면/팝업으로 이동</span>
+    <span>점선 테두리 = 팝업·바텀시트</span>
+    <span>타임라인: <b>회색 채움 = 기록</b> · <b>흰 바탕 테두리(이중선) = 목표</b> · 빗금/점선 = 낭비 기록</span>
+  </div>
+</header>
+
+<main>
+<nav class="toc">
+  <a href="#flow"><b style="margin:0">0. 화면 흐름도</b></a>
+  <a href="#common">공통 요소</a>
+  <b>시작</b>
+  <a href="#S-00">S-00 첫 실행 설정</a>
+  <b>주간 (④⑤⑥)</b>
+  <a href="#S-01">S-01 오늘 보기 ★시작화면</a>
+  <a href="#S-02">S-02 ④ Weekly</a>
+  <a href="#S-03">S-03 ⑤ Daily feedback</a>
+  <a href="#S-04">S-04 ⑥ Time tracker</a>
+  <a href="#S-05">S-05 ⑥ Weekly feedback</a>
+  <b>월간 (①②③)</b>
+  <a href="#S-06">S-06 ① Focus board</a>
+  <a href="#S-07">S-07 ① Monthly focus</a>
+  <a href="#S-08">S-08 ③ Calendar</a>
+  <a href="#S-09">S-09 ③ 30 days Challenges</a>
+  <a href="#S-10">S-10 ② Monthly feedback</a>
+  <b>보조 화면</b>
+  <a href="#S-11">S-11 통계</a>
+  <a href="#S-12">S-12 알림 모아보기</a>
+  <a href="#S-13">S-13 설정</a>
+  <a href="#S-14">S-14 카테고리 관리</a>
+  <b>팝업</b>
+  <a href="#P-01">P-01 월/주 이동 캘린더</a>
+  <a href="#P-02">P-02 블록 추가/편집</a>
+  <a href="#P-03">P-03 타이머 시작(카테고리)</a>
+  <a href="#P-04">P-04 실행 중 타이머</a>
+  <a href="#P-05">P-05 🔔 알림 설정</a>
+  <a href="#P-06">P-06 할 일 편집</a>
+  <a href="#P-07">P-07 수치 목표 입력</a>
+  <a href="#P-08">P-08 사분면 배치</a>
+  <a href="#P-09">P-09 SMART 도움말</a>
+  <a href="#P-10">P-10 날짜 메모·일정</a>
+  <a href="#P-11">P-11 챌린지 편집</a>
+  <a href="#P-12">P-12 원인 추천 선택</a>
+  <b>앱 밖</b>
+  <a href="#N">N 시스템 알림</a>
+  <a href="#W">W 위젯</a>
+</nav>
+
+<div class="content">
+
+<!-- ============ 흐름도 ============ -->
+<section class="scr" id="flow">
+  <h2>0. 화면 흐름도</h2>
+  <div class="flowmap">앱 실행
+ ├─(최초 1회)→ S-00 첫 실행 설정 ──완료──┐
+ └──────────────────────────────────────┴→ S-01 오늘 보기 (시작 화면)
+
+하단 바:  [📖 다이어리] ── [📊 통계 S-11] ── [⚙ 설정 S-13 → S-14 카테고리 / S-12 알림 모아보기]
+
+📖 다이어리
+ ├ 상단 [주간 | 월간] 전환 + 헤더 "12월 1주차 ▼" → P-01 월/주 이동 캘린더
+ │
+ ├ 주간 탭 줄:  [오늘 S-01] [Weekly S-02] [Daily FB S-03] [Time tracker S-04] [Weekly FB S-05]
+ │     (좌우 스와이프 = 탭 이동, 헤더 ◀ ▶ = 이전/다음 주)
+ │     S-01/S-02 타임라인 빈칸 드래그 → P-02 입력(카테고리 → 타입별 폼 → [목표|기록])   · 블록 탭 → P-02 편집
+ │     목표 블록 ✓ 했음 → 기록으로 전환 (확인 없으면 다음날 04:00 자동 확정)
+ │     퀵 버튼/▶ → P-03 → 타이머 바 → P-04
+ │     할 일 → P-06       · 각 페이지 🔔 → P-05
+ │     S-04 원인 칸 → P-12
+ │
+ └ 월간 탭 줄:  [Focus board S-06] [Monthly focus S-07] [Calendar S-08] [Challenges S-09] [Monthly FB S-10]
+       (좌우 스와이프 = 탭 이동, 헤더 ◀ ▶ = 이전/다음 달)
+       S-06 항목 길게 누르기 → P-08 사분면 배치
+       S-07 집중 목표 → P-07 수치 목표 · SMART ⓘ → P-09
+       S-08 날짜 탭 → P-10      · S-09 제목 탭 → P-11
+       S-10 / S-05 목표 결과 → P-07(결과값)
+
+앱 밖:  N 시스템 알림 → 탭하면 해당 페이지 열림 (액션 버튼은 앱을 열지 않고 처리)
+        W 위젯 → 탭하면 해당 페이지 열림</div>
+  <div class="note">페이지 이동 순서는 종이 다이어리와 같을 필요 없음(결정). 위 탭 순서는 사용 빈도 기준 제안.</div>
+</section>
+
+<!-- ============ 공통 ============ -->
+<section class="scr" id="common">
+  <h2>공통 요소</h2>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><span><span class="m">1</span><a class="btn" href="#S-01">주간</a><a class="btn">월간</a></span><span><a class="btn">◀</a> <span class="m">2</span><a class="btn" href="#P-01">12월 1주차 ▼</a> <a class="btn">▶</a></span><span><span class="m">3</span><a class="btn" href="#P-05">🔔</a></span></div>
+      <div class="tabs"><span class="m" style="flex:none">4</span><a class="on" href="#S-01">오늘</a><a href="#S-02">Weekly</a><a href="#S-03">Daily FB</a><a href="#S-04">Tracker</a><a href="#S-05">Weekly FB</a></div>
+      <div class="box dash" style="height:120px;text-align:center;padding-top:50px">페이지 본문</div>
+      <div class="timer"><span><span class="m">5</span>● 공부 01:24:10</span><span><a class="btn" href="#P-04">■ 정지</a></span></div>
+      <div class="bottom"><span class="m">6</span><a class="on" href="#S-01">📖 다이어리</a><a href="#S-11">📊 통계</a><a href="#S-13">⚙ 설정</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>주간/월간 전환</td><td>다이어리 안에서 주간 페이지 묶음(④⑤⑥ + 오늘)과 월간 페이지 묶음(①②③) 전환. 월간 선택 시 현재 보고 있던 주가 속한 달로 이동</td><td>주간 → S-01, 월간 → S-06</td></tr>
+      <tr><td>2</td><td>기간 헤더</td><td>주간: "12월 1주차 (11/29~12/5)". 월간: "2026년 12월". ◀ ▶ = 이전/다음 주·달. 가운데 탭 = 캘린더에서 골라 이동</td><td><a href="#P-01">P-01</a></td></tr>
+      <tr><td>3</td><td>페이지 🔔</td><td>지금 보고 있는 페이지에 붙은 알림 설정(예: Daily FB 페이지면 "매일 22:30 작성 알림"). 알림이 켜져 있으면 🔔에 점 표시</td><td><a href="#P-05">P-05</a></td></tr>
+      <tr><td>4</td><td>페이지 탭 줄</td><td>주간: 오늘/Weekly/Daily FB/Tracker/Weekly FB. 월간: Focus board/Monthly focus/Calendar/Challenges/Monthly FB. 좌우 스와이프로도 이동. 작성 완료 페이지는 탭에 ✓ 표시</td><td>각 페이지</td></tr>
+      <tr><td>5</td><td>타이머 바</td><td>타이머 실행 중에만 모든 화면 하단에 표시. 카테고리·경과시간. 바 탭 → 상세, ■ → 즉시 정지(기록 저장)</td><td><a href="#P-04">P-04</a></td></tr>
+      <tr><td>6</td><td>하단 바</td><td>다이어리 / 통계 / 설정 3개. 다이어리 탭을 다시 누르면 오늘 보기로 복귀</td><td>S-01 / S-11 / S-13</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-00 ============ -->
+<section class="scr" id="S-00">
+  <h2>S-00 첫 실행 설정</h2>
+  <div class="sub">최초 1회만. 3단계 넘김. 모든 값은 나중에 설정에서 변경 가능 · F-T06, F-S01. <b>맨 앞(동기화 준비된 빌드)</b>: "이미 하루칸을 쓰고 있나요?" [구글 계정으로 불러오기] / [처음 시작하기] — 불러오면 카테고리·설정·기록을 가져와 1~3단계를 건너뛰고(알림 권한만 요청) 바로 시작, 불러올 게 없으면 1단계로 (F-S05, 사용자 지시 2026-12-02)</div>
+  <div class="row">
+    <div class="phone">
+      <div class="lbl">1 / 3 단계 표시</div>
+      <div class="box"><span class="m">1</span><b>내 시간 분류 만들기</b><br>
+        <span class="lbl">집중</span><br><span class="chip on">공부</span><span class="chip on">업무</span><span class="chip">독서</span><span class="chip">운동</span><a class="btn">+ 직접</a><br>
+        <span class="lbl">낭비</span><br><span class="chip on">SNS</span><span class="chip on">유튜브</span><span class="chip">멍때림</span><a class="btn">+ 직접</a><br>
+        <span class="lbl">일반</span><br><span class="chip on">수면</span><span class="chip on">식사</span><span class="chip">이동</span><span class="chip">휴식</span><a class="btn">+ 직접</a>
+      </div>
+      <div class="box"><span class="m">2</span><b>기본 설정</b>
+        <div class="field">하루 시작 시각<span class="v">04:00 ▼</span></div>
+        <div class="field">주 시작 요일<span class="v">일요일 ▼</span></div>
+        <div class="field">기록 단위<span class="v">1시간 ▼</span></div>
+        <div class="field">목표 자동 확정<span class="v">ON</span></div>
+      </div>
+      <div class="box"><span class="m">3</span><b>알림 받기</b>
+        <div class="chk">☑ 매일 밤 일일 피드백 22:30</div>
+        <div class="chk">☑ 주간 피드백 (토) 21:00</div>
+        <div class="chk">☑ 월간 목표 (1일) 09:00</div>
+        <div class="chk">☑ 월간 피드백 (말일) 21:00</div>
+      </div>
+      <div style="text-align:right"><span class="m">4</span><a class="btn pri" href="#S-01">시작하기</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>카테고리 고르기</td><td>집중/낭비/일반 3그룹별 추천 칩. 탭해서 켜고 끔. "+ 직접"은 이름 입력 후 추가. 최소 1개 이상 선택해야 다음 진행. 고정 기본 세트 없음(사용자 기준). 이후 언제든 수정 가능(S-14, P-02). 타입에 따라 입력 폼이 달라진다는 안내 1줄(집중만 목표 가능)</td><td>+ 직접 → 이름 입력 창</td></tr>
+      <tr><td>2</td><td>기본 설정</td><td>하루 시작(기본 04:00), 주 시작(기본 일), 기록 단위(기본 1시간), 목표 자동 확정(기본 ON: 확인 안 한 목표는 다음날 기록으로)</td><td>드롭다운</td></tr>
+      <tr><td>3</td><td>알림 받기</td><td>반복 작성 알림 기본값 체크. "시작하기" 시 Android 알림 권한 요청</td><td>시스템 권한 창</td></tr>
+      <tr><td>4</td><td>시작하기</td><td>설정 저장 후 오늘 보기로 이동. 이번 달 월간 목표가 비어 있으면 상단에 "이번 달 목표 세우기" 배너 표시</td><td><a href="#S-01">S-01</a></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-01 ============ -->
+<section class="scr" id="S-01">
+  <h2>S-01 오늘 보기 ★ 앱 시작 화면</h2>
+  <div class="sub">④ Weekly의 오늘 열을 확대한 보기 · F-D02, F-W03, F-W04, F-T01~T05</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><span><a class="btn pri">주간</a><a class="btn" href="#S-06">월간</a></span><a class="btn" href="#P-01">12월 1주차 ▼</a><a class="btn" href="#P-05">🔔</a></div>
+      <div class="tabs"><a class="on" href="#S-01">오늘</a><a href="#S-02">Weekly</a><a href="#S-03">Daily FB</a><a href="#S-04">Tracker</a><a href="#S-05">Weekly FB</a></div>
+      <div class="bar"><span><span class="m">1</span>◀ 12/2 (화) ▶</span><span class="lbl">집중 3h · 낭비 1h</span></div>
+      <div class="box"><span class="m">2</span><span class="lbl">★ 이번 달 집중 목표</span><br>자소서 10개 제출 <span class="lbl">(4/10 · 40%)</span> <a class="btn" href="#P-07">수정</a></div>
+      <div class="box"><span class="m">3</span><span class="lbl">이번 주 Weekly focus</span><br>A사·B사 자소서 완성</div>
+      <div class="box"><span class="m">4</span><span class="lbl">오늘 할 일 (2/4)</span> <a class="btn" href="#P-06">+</a>
+        <div class="chk">☑ 공고 확인</div><div class="chk">☐ 자소서 신규 문항 <a class="btn" href="#P-06">⋯</a></div><div class="chk">☐ 운동 30분</div><div class="chk">☑ 팀플 자료</div>
+      </div>
+      <div class="box"><span class="m">5</span><span class="lbl">타임라인 (04~03시, 현재 시각 ━ 표시)</span> <span class="m">6</span><span class="chip on">전체</span><span class="chip">목표</span><span class="chip">기록</span>
+        <table class="tl">
+          <tr><td class="h">08</td><td colspan="2"></td></tr>
+          <tr><td class="h">09</td><td class="arrow" colspan="2"><a href="#P-02" style="color:#111">↓ ○○수업 (기록)</a></td></tr>
+          <tr><td class="h">10</td><td class="arrow" colspan="2">│</td></tr>
+          <tr><td class="h">11</td><td class="plan"><a href="#P-02" style="color:#111">⇣ 자소서 (목표)</a></td><td class="arrow">↓ 팀플</td></tr>
+          <tr><td class="h">12</td><td class="plan">⇣</td><td class="arrow">▼</td></tr>
+          <tr><td class="h">13</td><td class="plan" style="border-top:2px solid #d00">⇣ <a class="btn">✓</a><a class="btn">✕</a></td><td style="border-top:2px solid #d00"></td></tr>
+          <tr><td class="h">14</td><td colspan="2"><a href="#P-02" style="color:#555">(빈칸: 드래그해서 입력)</a></td></tr>
+          <tr><td class="h">⋯</td><td colspan="2"></td></tr>
+          <tr><td class="h">23</td><td class="arrow w" colspan="2">↓ 넷플릭스 (낭비 기록)</td></tr>
+        </table>
+      </div>
+      <div class="box"><span class="m">9</span><span class="lbl">확인 안 된 목표 (오늘 2개)</span>
+        <div class="chk">07~08 영어 단어 <a class="btn">✓ 했음</a><a class="btn">✕ 안 했음</a></div>
+        <div class="chk">11~14 자소서 <a class="btn">✓ 했음</a><a class="btn">✕ 안 했음</a></div>
+        <div class="lbl">확인하지 않으면 내일 04:00에 기록으로 자동 확정</div>
+      </div>
+      <div class="box"><span class="m">7</span><span class="lbl">빠른 시작</span><br><a class="btn" href="#P-04">▶ 공부</a><a class="btn" href="#P-04">▶ 업무</a><a class="btn" href="#P-04">▶ SNS</a><a class="btn" href="#P-03">▶ 더보기</a></div>
+      <div class="box"><span class="m">8</span>오늘 피드백 쓰기 → <a class="btn" href="#S-03">Daily feedback</a></div>
+      <div class="bottom"><a class="on" href="#S-01">📖 다이어리</a><a href="#S-11">📊 통계</a><a href="#S-13">⚙ 설정</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>날짜 줄</td><td>오늘 날짜(하루 시작 04:00 기준). ◀ ▶로 같은 주 안의 다른 날 보기. 오늘의 집중/낭비 합계 자동 계산</td><td>—</td></tr>
+      <tr><td>2</td><td>집중 목표 카드</td><td>S-07에서 정한 ★ 집중 목표. 수치 목표가 있으면 현재 결과/목표값 표시. 수정 → 결과값 입력</td><td><a href="#P-07">P-07</a> · 카드 탭 → <a href="#S-07">S-07</a></td></tr>
+      <tr><td>3</td><td>Weekly focus</td><td>이번 주 목표 문구(읽기 전용). 탭하면 Weekly 페이지</td><td><a href="#S-02">S-02</a></td></tr>
+      <tr><td>4</td><td>오늘 할 일</td><td>④ Weekly의 요일별 체크박스(기본 6칸, 초과 가능). 체크 토글. + 추가, ⋯ 편집·다음날로 넘기기·알림</td><td><a href="#P-06">P-06</a></td></tr>
+      <tr><td>5</td><td>타임라인</td><td>04~03시 한 타임라인, 기본 1시간 단위. <b>기록 = 회색 채운 화살표</b>, <b>목표 = 흰 바탕 테두리 화살표</b>, 낭비 기록 = 빗금. 같은 시간에 목표와 기록이 겹치면 칸이 좌(목표)/우(기록)로 자동 분할. <b>빈칸 드래그</b> = 새 입력(목표/기록 선택), <b>블록 탭</b> = 편집. 지난 목표 블록엔 ✓/✕ 바로 표시. 빨간 선 = 현재 시각</td><td><a href="#P-02">P-02</a></td></tr>
+      <tr><td>6</td><td>보기 필터</td><td>전체 / 목표만 / 기록만</td><td>—</td></tr>
+      <tr><td>9</td><td>확인 안 된 목표</td><td>시간이 지난 목표 블록 중 ✓·✕ 안 한 것 목록. ✓ 했음 = 같은 시간의 기록 생성(목표는 "했음" 표시로 남음), ✕ 안 했음 = 미수행. 아무것도 안 하면 다음날 04:00 자동 기록 확정("자동" 표시, 되돌리기 가능). 목록이 비면 카드 숨김</td><td>—</td></tr>
+      <tr><td>7</td><td>빠른 시작</td><td>즐겨찾기 카테고리(최대 4개 + 더보기). 탭 즉시 타이머 시작(타이머는 항상 <b>기록</b>) → 하단 타이머 바 표시. 지금 시간에 목표 블록이 있으면 그 목표와 연결되어 정지 시 ✓ 처리. 다른 타이머 실행 중이면 그 타이머를 종료하고 전환</td><td>더보기 → <a href="#P-03">P-03</a></td></tr>
+      <tr><td>8</td><td>피드백 바로가기</td><td>오늘 Daily feedback 미작성 시 표시. 작성 후엔 "작성 완료 ✓"</td><td><a href="#S-03">S-03</a></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-02 ============ -->
+<section class="scr" id="S-02">
+  <h2>S-02 ④ Weekly (주간 타임테이블)</h2>
+  <div class="sub">종이 다이어리 Weekly 페이지 · F-W01~W05</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><span><a class="btn pri">주간</a><a class="btn" href="#S-06">월간</a></span><a class="btn" href="#P-01">12월 1주차 ▼</a><a class="btn" href="#P-05">🔔</a></div>
+      <div class="tabs"><a href="#S-01">오늘</a><a class="on" href="#S-02">Weekly</a><a href="#S-03">Daily FB</a><a href="#S-04">Tracker</a><a href="#S-05">Weekly FB</a></div>
+      <div class="box"><span class="m">1</span><span class="lbl">Weekly focus</span><br>A사·B사 자소서 완성 <span class="lbl">(목표 2건)</span> <a class="btn" href="#P-07">수정</a></div>
+      <div class="box"><span class="m">2</span><span class="lbl">Memo</span> 화요일 팀플 회의 장소 변경</div>
+      <div class="box"><span class="m">3</span><span class="lbl">요일별 할 일 (펼치기 ▼)</span>
+        <table class="wk"><tr><th>일</th><th>월</th><th class="today">화</th><th>수</th><th>목</th><th>금</th><th>토</th></tr>
+        <tr><td>3/4</td><td>4/5</td><td>2/4</td><td>0/2</td><td>-</td><td>-</td><td>-</td></tr></table>
+      </div>
+      <div class="box"><span class="m">4</span><span class="lbl">타임테이블 04~03시</span> <span class="m">5</span><span class="chip on">전체</span><span class="chip">목표</span><span class="chip">기록</span>
+        <table class="wk">
+          <tr><th></th><th>일<br>11/29</th><th>월<br>11/30</th><th class="today">화<br>12/1</th><th>수</th><th>목</th><th>금</th><th>토</th></tr>
+          <tr><td>08</td><td></td><td></td><td></td><td class="p">영어</td><td class="p">영어</td><td class="p">영어</td><td></td></tr>
+          <tr><td>09</td><td></td><td class="a">수업</td><td class="a"><a href="#P-02">수업</a></td><td></td><td class="a">수업</td><td></td><td></td></tr>
+          <tr><td>10</td><td></td><td class="a">│</td><td class="a">│</td><td></td><td class="a">│</td><td></td><td></td></tr>
+          <tr><td>11</td><td class="a">팀플</td><td class="a">▼</td><td class="a">팀플</td><td></td><td class="a">▼</td><td class="wz">유튜브</td><td></td></tr>
+          <tr><td>⋯</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>23</td><td class="wz">넷플</td><td></td><td class="wz">넷플</td><td></td><td></td><td class="a">약속</td><td></td></tr>
+          <tr><th>집중</th><td>4h</td><td>5h</td><td>3h</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+          <tr><th>목표</th><td>4h</td><td>6h</td><td>5h</td><td>3h</td><td>3h</td><td>1h</td><td>-</td></tr>
+          <tr><th>낭비</th><td>2h</td><td>0h</td><td>1h</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+        </table>
+        <span class="m">6</span><span class="lbl">요일 머리(날짜) 탭 → 그날의 오늘 보기</span>
+      </div>
+      <div class="timer"><span>● 공부 01:24:10</span><a class="btn" href="#P-04">■</a></div>
+      <div class="bottom"><a class="on" href="#S-01">📖 다이어리</a><a href="#S-11">📊 통계</a><a href="#S-13">⚙ 설정</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>Weekly focus</td><td>이번 주 집중 목표. 기본값 = S-07의 "주간 계획 N주차" 문구. 수치 목표(목표값·단위) 선택 입력</td><td><a href="#P-07">P-07</a></td></tr>
+      <tr><td>2</td><td>Memo</td><td>주간 자유 메모. 탭하면 바로 편집</td><td>—</td></tr>
+      <tr><td>3</td><td>요일별 할 일 요약</td><td>요일별 완료/전체 개수. 펼치면 요일별 체크리스트(체크박스 6칸 기본). 항목 탭 → 편집</td><td><a href="#P-06">P-06</a></td></tr>
+      <tr><td>4</td><td>타임테이블</td><td>7일 × 04~03시 한 타임라인. 칸 드래그 = 입력(목표/기록 선택), 블록 탭 = 편집. <b>기록 = 회색 채움, 목표 = 흰 바탕 테두리</b>(예: 수~금 08시 "영어" 목표). 같은 시간 겹치면 칸 좌우 분할. 가로 스크롤 없이 7일이 한 화면(글자 축약, 길게 누르면 전체 라벨). 핀치로 세로 확대</td><td><a href="#P-02">P-02</a></td></tr>
+      <tr><td>5</td><td>보기 필터</td><td>전체 / 목표만 / 기록만</td><td>—</td></tr>
+      <tr><td>6</td><td>요일 머리</td><td>날짜 탭 → 해당 날짜의 오늘 보기(확대). 오늘은 반전 표시</td><td><a href="#S-01">S-01</a></td></tr>
+      <tr><td>7</td><td>집중/낭비/목표 합계 행</td><td>요일별 기록 합계(집중·낭비) 자동 + 그날 목표 집중시간 병기</td><td>탭 → <a href="#S-11">S-11</a>(그 날)</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-03 ============ -->
+<section class="scr" id="S-03">
+  <h2>S-03 ⑤ Daily feedback</h2>
+  <div class="sub">F-D01, F-D03 · 7일 + 주간 자유 메모(회색 박스)</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><span><a class="btn pri">주간</a><a class="btn" href="#S-06">월간</a></span><a class="btn" href="#P-01">12월 1주차 ▼</a><span><span class="m">1</span><a class="btn" href="#P-05">🔔</a></span></div>
+      <div class="tabs"><a href="#S-01">오늘</a><a href="#S-02">Weekly</a><a class="on" href="#S-03">Daily FB</a><a href="#S-04">Tracker</a><a href="#S-05">Weekly FB</a></div>
+      <div class="box" style="background:#eee"><span class="m">2</span><span class="lbl">주간 자유 메모</span><br>이번 주는 컨디션 회복이 우선</div>
+      <div class="box"><span class="m">3</span>일 11/29 ✓ <span class="lbl">(접힘)</span></div>
+      <div class="box"><span class="m">3</span>월 11/30 ✓ <span class="lbl">(접힘)</span></div>
+      <div class="box" style="border:2px solid #111"><span class="m">4</span><b>화 12/1 (오늘)</b>
+        <div class="q"><span class="lbl">보고 느낀 것</span><br>늦게 일어나서 공고 확인 못함</div>
+        <div class="q"><span class="lbl">적용할 것</span><br>알람 7시로 <span class="m">5</span><a class="btn" href="#P-06">→ 내일 할 일로</a></div>
+        <div class="q"><span class="lbl">감사한 일</span><br>팀원이 자료 정리해줌</div>
+      </div>
+      <div class="box">수 12/2 <span class="lbl">(미래, 비활성)</span></div>
+      <div class="lbl">목·금·토 …</div>
+      <div class="bottom"><a class="on" href="#S-01">📖 다이어리</a><a href="#S-11">📊 통계</a><a href="#S-13">⚙ 설정</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>🔔</td><td>일일 피드백 작성 알림(기본 매일 22:30). 그날 작성 완료하면 알림 생략</td><td><a href="#P-05">P-05</a></td></tr>
+      <tr><td>2</td><td>주간 자유 메모</td><td>종이의 회색 박스(8칸 중 남는 1칸). 주 단위 자유 메모</td><td>—</td></tr>
+      <tr><td>3</td><td>지난 날 카드</td><td>작성된 날은 ✓, 미작성은 "미작성". 탭하면 펼쳐서 보기·수정</td><td>—</td></tr>
+      <tr><td>4</td><td>오늘 카드</td><td>자동으로 펼쳐짐. 보고 느낀 것 / 적용할 것 / 감사한 일 3칸 입력, 자동 저장</td><td>—</td></tr>
+      <tr><td>5</td><td>→ 내일 할 일로</td><td>"적용할 것" 문장을 다음 날 할 일 체크리스트에 추가(P1)</td><td>추가 확인 토스트</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-04 ============ -->
+<section class="scr" id="S-04">
+  <h2>S-04 ⑥ Time tracker</h2>
+  <div class="sub">F-W06 · 숫자 칸 자동 계산, 사용자는 서술만 작성</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><span><a class="btn pri">주간</a><a class="btn" href="#S-06">월간</a></span><a class="btn" href="#P-01">12월 1주차 ▼</a><a class="btn" href="#P-05">🔔</a></div>
+      <div class="tabs"><a href="#S-01">오늘</a><a href="#S-02">Weekly</a><a href="#S-03">Daily FB</a><a class="on" href="#S-04">Tracker</a><a href="#S-05">Weekly FB</a></div>
+      <div class="box"><span class="m">1</span><b>1 Focus hours 목표 달성 분석</b>
+        <div class="field">사용 시간<span class="v">18h (자동)</span></div>
+        <div class="field">목표 시간<span class="v">20h <a class="btn">수정</a></span></div>
+        <div class="field">시간 달성률<span class="v"><b>90%</b></span></div>
+        <div class="q"><span class="lbl">사용한 시간에 대해 느낀 점</span><br>________</div>
+      </div>
+      <div class="box"><span class="m">2</span><b>2 Waste hours 낭비 시간 분석</b>
+        <div class="field">사용 시간<span class="v">9h (자동)</span></div>
+        <div class="field">목표(허용) 시간<span class="v">7h <a class="btn">수정</a></span></div>
+        <div class="field">시간 낭비율<span class="v"><b>129% ⚠</b></span></div>
+      </div>
+      <div class="box"><span class="m">3</span><b>원인 분석</b>
+        <div class="field">발생 이유<span class="v">____</span></div>
+        <div class="field">환경<span class="v">____</span></div>
+        <div class="field">유혹이 가장 많은 시간대<span class="v">23~01시 <a class="btn" href="#P-12">추천</a></span></div>
+        <div class="field">사람<span class="v">____</span></div>
+        <div class="field">매개체<span class="v">넷플릭스 <a class="btn" href="#P-12">추천</a></span></div>
+        <div class="field">감정<span class="v">____</span></div>
+      </div>
+      <div class="box"><span class="m">4</span><b>해결 방안</b>
+        <div class="field">환경 / 시간 / 사람 / 제거요소 / 감정<span class="v">5칸</span></div>
+      </div>
+      <div class="box"><span class="m">5</span><b>다음 주에 적용할 것</b> ____ <a class="btn" href="#S-02">→ 다음 주 Memo로</a></div>
+      <div class="bottom"><a class="on" href="#S-01">📖 다이어리</a><a href="#S-11">📊 통계</a><a href="#S-13">⚙ 설정</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>Focus hours</td><td>사용 시간 = 이번 주 집중 카테고리 실제 합계(자동). 목표 시간 기본값 = S-07 "주 N시간", 주별 수정 가능. 달성률 = 사용/목표×100 자동</td><td>수정 → 숫자 입력</td></tr>
+      <tr><td>2</td><td>Waste hours</td><td>사용 시간 = 낭비 카테고리 실제 합계. 목표(허용) 시간 = "이번 주 낭비는 N시간 이내". 100% 초과 시 ⚠</td><td>수정 → 숫자 입력</td></tr>
+      <tr><td>3</td><td>원인 분석 6칸</td><td>자유 입력. "추천" = 기록 데이터 기반 후보 제시(낭비가 가장 많은 시간대, 가장 많이 쓴 낭비 카테고리, S-07 방해요소 목록)</td><td><a href="#P-12">P-12</a></td></tr>
+      <tr><td>4</td><td>해결 방안 5칸</td><td>환경·시간·사람·제거요소·감정 자유 입력</td><td>—</td></tr>
+      <tr><td>5</td><td>다음 주에 적용할 것</td><td>강의 슬라이드 양식 반영 칸. 버튼으로 다음 주 Weekly Memo에 복사</td><td>다음 주 <a href="#S-02">S-02</a></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-05 ============ -->
+<section class="scr" id="S-05">
+  <h2>S-05 ⑥ Weekly feedback</h2>
+  <div class="sub">F-W07 · 달성/미달성에 따라 질문이 바뀜 · Q1~Q3 O/△/X (S-10 Monthly feedback과 같은 구조)</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><span><a class="btn pri">주간</a><a class="btn" href="#S-06">월간</a></span><a class="btn" href="#P-01">12월 1주차 ▼</a><a class="btn" href="#P-05">🔔</a></div>
+      <div class="tabs"><a href="#S-01">오늘</a><a href="#S-02">Weekly</a><a href="#S-03">Daily FB</a><a href="#S-04">Tracker</a><a class="on" href="#S-05">Weekly FB</a></div>
+      <div class="box"><span class="m">1</span><span class="lbl">이번 주 통계 (자동)</span><br>집중 18h · 낭비 9h · 시간 달성률 90% · 낭비율 129%</div>
+      <div class="grid2"><div class="box"><span class="m">2</span><span class="lbl">이번 주 목표</span><br>자소서 2건 제출</div><div class="box"><span class="m">3</span><span class="lbl">이번 주 결과</span><br>1건 / 2건 (50%) <a class="btn" href="#P-07">입력</a><br>B사 3번 문항 미완</div></div>
+      <div class="box" style="border:2px solid #111"><span class="m">4</span><span class="lbl">미달성 → </span><b>왜 못 했나요?</b> ____<br><b>목표를 채울 액션</b> ____</div>
+      <div class="q"><span class="m">5</span><b>Q 시간 계획 점검</b> 계획한 시간을 썼나요? <span class="oxx"><a class="btn">O</a><a class="btn pri">△</a><a class="btn">X</a></span><br>▸ 계획 시간이 적절했나요? ____<br>▸ 다음 주 시간 계획은? ____</div>
+      <div class="q"><b>Q 집중 환경 점검</b> 확보한 시간에 집중했나요? <span class="oxx"><a class="btn">O</a><a class="btn">△</a><a class="btn">X</a></span><br>▸ … ▸ …</div>
+      <div class="q"><b>Q 방해 요소 점검</b> 다른 일로 시간을 낭비했나요? <span class="oxx"><a class="btn">O</a><a class="btn">△</a><a class="btn">X</a></span><br>▸ … ▸ …</div>
+      <div class="lbl"><span class="m">6</span>지난주 "다음 주에는?" 답변 보기 ▼</div>
+      <div class="bottom"><a class="on" href="#S-01">📖 다이어리</a><a href="#S-11">📊 통계</a><a href="#S-13">⚙ 설정</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>통계 카드</td><td>이번 주 집중·낭비 합계, 시간 달성률, 낭비율(S-04 값). 탭 → 통계</td><td><a href="#S-11">S-11</a></td></tr>
+      <tr><td>2</td><td>이번 주 목표</td><td>Weekly focus 자동 표시</td><td>탭 → <a href="#S-02">S-02</a></td></tr>
+      <tr><td>3</td><td>이번 주 결과</td><td>수치 목표가 있으면 결과값 입력 → 목표 달성률 자동 + 서술. 없으면 서술만("00% 달성, 00 완성" 식 안내 문구)</td><td><a href="#P-07">P-07</a></td></tr>
+      <tr><td>4</td><td>달성/미달성 질문</td><td>결과 ≥ 목표 → "왜 달성했나요? 다음에 적용할 성공 원리는?" / 미달성 → "왜 못 했나요? 목표를 채울 액션은?". 수치 없으면 사용자가 달성/미달성 직접 선택</td><td>—</td></tr>
+      <tr><td>5</td><td>Q1~Q3</td><td>각 질문에 O/△/X 선택 + 서술 2칸(점검, 다음 주에는?)</td><td>—</td></tr>
+      <tr><td>6</td><td>지난주 답변</td><td>지난주 "다음 주에는?" 답변을 접힌 패널로 참고</td><td>—</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-06 ============ -->
+<section class="scr" id="S-06">
+  <h2>S-06 ① Focus board</h2>
+  <div class="sub">F-M01, F-M02 · Step 1 할 일 나열 → Step 2 중요도/긴급도 배치</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><span><a class="btn" href="#S-01">주간</a><a class="btn pri">월간</a></span><a class="btn" href="#P-01">2026년 12월 ▼</a><a class="btn" href="#P-05">🔔</a></div>
+      <div class="tabs"><a class="on" href="#S-06">Focus board</a><a href="#S-07">Monthly focus</a><a href="#S-08">Calendar</a><a href="#S-09">Challenge</a><a href="#S-10">Monthly FB</a></div>
+      <div class="box"><span class="m">1</span><b>Step 1</b> 이번 달 해야 할 일 <a class="btn">+ 추가</a>
+        <div class="chk">· A사 자소서 <span class="chip">중요·긴급</span></div>
+        <div class="chk">· 토익 접수 <span class="chip">미배치</span></div>
+        <div class="chk">· 포트폴리오 정리 <span class="chip">중요</span></div>
+        <div class="chk">· 동아리 회계 <span class="chip">긴급</span></div>
+      </div>
+      <div class="box"><span class="m">2</span><b>Step 2</b> 중요도·긴급도 배치 <span class="lbl">(항목을 끌어다 놓기)</span>
+        <div class="grid2">
+          <div class="box"><b>중요·긴급</b><br><span class="lbl">데드라인 임박, 지금 당장 해야 할 일</span><br>A사 자소서</div>
+          <div class="box"><b>중요·긴급X</b><br><span class="lbl">시간을 미리 배정해 미뤄지지 않게</span><br>포트폴리오</div>
+          <div class="box"><b>긴급·중요X</b><br><span class="lbl">프로세스를 바꾸면 대체 가능</span><br>동아리 회계</div>
+          <div class="box"><b>둘 다 X</b><br><span class="lbl">긴급/중요한 일을 못하게 하는 것</span></div>
+        </div>
+        <div class="lbl"><span class="m">3</span>미배치: <a class="btn" href="#P-08">토익 접수</a></div>
+      </div>
+      <div style="text-align:right"><span class="m">4</span><a class="btn pri" href="#S-07">다음: 목표 고르기 →</a></div>
+      <div class="bottom"><a class="on" href="#S-01">📖 다이어리</a><a href="#S-11">📊 통계</a><a href="#S-13">⚙ 설정</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>Step 1 목록</td><td>개수 제한 없음. + 추가(연속 입력), 길게 눌러 순서 변경, 왼쪽으로 밀어 삭제. 각 항목 옆에 배치된 사분면 표시</td><td>—</td></tr>
+      <tr><td>2</td><td>Step 2 매트릭스</td><td>4사분면, 종이의 안내 문구 그대로. 항목을 드래그해 배치/이동</td><td>—</td></tr>
+      <tr><td>3</td><td>미배치 트레이</td><td>아직 사분면에 없는 항목. 탭하면 사분면 선택 팝업(드래그가 어려울 때)</td><td><a href="#P-08">P-08</a></td></tr>
+      <tr><td>4</td><td>다음</td><td>Monthly focus 탭으로 이동(가이드 흐름). 이번 달 첫 작성이면 Step 순서대로 안내</td><td><a href="#S-07">S-07</a></td></tr>
+      <tr><td>—</td><td>🔔</td><td>월간 목표 작성 알림(매월 1일 09:00, 미작성 시 3일까지)</td><td><a href="#P-05">P-05</a></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-07 ============ -->
+<section class="scr" id="S-07">
+  <h2>S-07 ① Monthly focus</h2>
+  <div class="sub">F-M03~M07b, F-M11 · Step 3~6 + SMART + 주간 계획 (세로로 이어지는 한 페이지, 섹션 접기 가능)</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><span><a class="btn" href="#S-01">주간</a><a class="btn pri">월간</a></span><a class="btn" href="#P-01">2026년 12월 ▼</a><a class="btn" href="#P-05">🔔</a></div>
+      <div class="tabs"><a href="#S-06">Focus board</a><a class="on" href="#S-07">Monthly focus</a><a href="#S-08">Calendar</a><a href="#S-09">Challenge</a><a href="#S-10">Monthly FB</a></div>
+      <div class="box"><span class="m">1</span><b>Step 3 나의 목표 5</b> <a class="btn">Focus board에서 고르기</a>
+        <div class="chk">1. ★ A사 자소서 &nbsp;2. 포트폴리오 &nbsp;3. 토익 &nbsp;4. — &nbsp;5. —</div></div>
+      <div class="box"><span class="m">2</span><b>Step 4 집중 목표</b> ★ 자소서 10개 제출<br><span class="lbl">목표값 10 · 단위 개 · 기한 12/31</span> <a class="btn" href="#P-07">수치 목표</a></div>
+      <div class="box"><span class="m">3</span><b>Step 5 시간 계획</b>
+        <div><span class="chip on">이른 아침</span><span class="chip">오전</span><span class="chip">오후</span><span class="chip on">저녁</span><span class="chip">출근 전</span><span class="chip">퇴근 후</span><span class="chip">기타( )</span></div>
+        <div class="field">장소<span class="v">도서관</span></div>
+        <div class="field">시간<span class="v">06시 ~ 08시</span></div>
+        <div class="field">매일 [ 2 ]시간 · 일주일 [ 12 ]시간<span class="v"></span></div>
+        <span class="m">4</span><a class="btn" href="#P-05">🔔 이 시간에 알림</a>
+      </div>
+      <div class="box"><span class="m">5</span><b>Step 6 실천 계획</b>
+        <div class="field">해야 할 것<span class="v">기업분석 3h · 초안 2h · 첨삭 1h</span></div>
+        <div class="field">방해요소<span class="v">늦잠 · 유튜브</span></div></div>
+      <div class="box"><span class="m">6</span><b>최종 SMART 목표</b> <a class="btn" href="#P-09">ⓘ</a><br>12/31까지 자소서 10개 제출해 하반기 공채 지원
+        <div class="chk">☑ Specific ☑ Measurable ☐ Action Oriented ☑ Realistic ☑ Time Based</div>
+        <div class="lbl">예상 소요 60h / 가용 시간 52h ⚠ · 상위 목표: 취업 ____</div></div>
+      <div class="box"><span class="m">7</span><b>주간 계획</b><div class="field">1주<span class="v">A·B사 자소서</span></div><div class="field">2주<span class="v">C·D사</span></div><div class="field">3주 · 4주 · 5주<span class="v">…</span></div></div>
+      <div class="bottom"><a class="on" href="#S-01">📖 다이어리</a><a href="#S-11">📊 통계</a><a href="#S-13">⚙ 설정</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>Step 3 목표 5</td><td>Focus board 항목 중 선택(체크 리스트 시트) 또는 직접 입력. 최대 5개, 드래그로 순위</td><td>선택 시트</td></tr>
+      <tr><td>2</td><td>Step 4 집중 목표</td><td>5개 중 ★ 1개. 수치 목표(목표값·단위)·기한 입력. 오늘 보기·위젯에 노출</td><td><a href="#P-07">P-07</a></td></tr>
+      <tr><td>3</td><td>Step 5 시간 계획</td><td>시간대 복수 선택, 장소, 시~시, 매일/주 시간. 주 N시간 = Time tracker 목표 시간 기본값</td><td>—</td></tr>
+      <tr><td>4</td><td>🔔 이 시간에 알림</td><td>Step 5 시간대 시작 시각에 반복 알림(예: 매일 06:00 "집중 목표 시간입니다")</td><td><a href="#P-05">P-05</a></td></tr>
+      <tr><td>5</td><td>Step 6 실천 계획</td><td>해야 할 것(항목별 예상 소요시간 선택 입력), 방해요소(목록 → Time tracker 원인 추천에 사용)</td><td>—</td></tr>
+      <tr><td>6</td><td>SMART</td><td>목표 문장 + 인쇄본 5개 체크. ⓘ = 강의 정의 도움말. 보조 표시: 예상 소요 합 vs 가용 시간(Step 5 × 주 수), 상위 목표 입력란. 미체크는 안내만, 저장 가능</td><td><a href="#P-09">P-09</a></td></tr>
+      <tr><td>7</td><td>주간 계획 1~5주</td><td>주차별 문구 → 해당 주 Weekly focus 기본값</td><td>—</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-08 ============ -->
+<section class="scr" id="S-08">
+  <h2>S-08 ③ Calendar</h2>
+  <div class="sub">F-M09 · 날짜별 메모·일정 + 집중시간 색 표시</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><span><a class="btn" href="#S-01">주간</a><a class="btn pri">월간</a></span><a class="btn" href="#P-01">2026년 12월 ▼</a><a class="btn" href="#P-05">🔔</a></div>
+      <div class="tabs"><a href="#S-06">Focus board</a><a href="#S-07">Monthly focus</a><a class="on" href="#S-08">Calendar</a><a href="#S-09">Challenge</a><a href="#S-10">Monthly FB</a></div>
+      <div class="bar"><span class="m">1</span><span>집중시간 색 표시</span><span>[ON]</span></div>
+      <table class="wk" style="font-size:10px">
+        <tr><th>일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th></tr>
+        <tr><td style="color:#999">29</td><td style="color:#999">30</td><td class="a"><a href="#P-10">1</a><br>•</td><td>2</td><td>3</td><td>4<br>면접</td><td>5</td></tr>
+        <tr><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+        <tr><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td></tr>
+        <tr><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td></tr>
+        <tr><td>27</td><td>28</td><td>29</td><td>30</td><td>31</td><td></td><td></td></tr>
+      </table>
+      <div class="lbl"><span class="m">2</span>날짜 탭 → 메모/일정 · <span class="m">3</span>행 왼쪽 길게 누르기 → 그 주 Weekly</div>
+      <div class="box"><span class="m">4</span><span class="lbl">12/1 (화)</span><br>• 메모: 팀플 회의 · 일정 없음<br><a class="btn" href="#P-10">+ 메모/일정</a> <a class="btn" href="#S-01">이 날 기록 보기</a></div>
+      <div class="bottom"><a class="on" href="#S-01">📖 다이어리</a><a href="#S-11">📊 통계</a><a href="#S-13">⚙ 설정</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>색 표시 토글</td><td>ON이면 날짜 칸 배경 진하기 = 그날 집중시간</td><td>—</td></tr>
+      <tr><td>2</td><td>날짜 칸</td><td>메모 있으면 •, 일정 있으면 제목 축약. 탭 → 아래 상세 영역 갱신, 다시 탭 → 메모/일정 추가</td><td><a href="#P-10">P-10</a></td></tr>
+      <tr><td>3</td><td>주 행</td><td>길게 누르기 → 해당 주차 Weekly로 이동</td><td><a href="#S-02">S-02</a></td></tr>
+      <tr><td>4</td><td>날짜 상세</td><td>선택 날짜의 메모·일정·집중시간. "이 날 기록 보기" → 그날 오늘 보기</td><td><a href="#S-01">S-01</a></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-09 ============ -->
+<section class="scr" id="S-09">
+  <h2>S-09 ③ 30 days Challenges</h2>
+  <div class="sub">F-M10, F-M13, F-N03 · 기본 3개</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><span><a class="btn" href="#S-01">주간</a><a class="btn pri">월간</a></span><a class="btn" href="#P-01">2026년 12월 ▼</a><a class="btn" href="#P-05">🔔</a></div>
+      <div class="tabs"><a href="#S-06">Focus board</a><a href="#S-07">Monthly focus</a><a href="#S-08">Calendar</a><a class="on" href="#S-09">Challenge</a><a href="#S-10">Monthly FB</a></div>
+      <div class="box"><span class="m">1</span><a class="btn" href="#P-11">아침 7시 기상</a> <span class="lbl">연속 3일 · 달성 3/1</span> <span class="m">2</span><a class="btn" href="#P-05">🔔</a>
+        <div class="heat"><span class="l3">1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>…</span><span></span><span></span><span></span><span>31</span></div></div>
+      <div class="box"><a class="btn" href="#P-11">물 2L</a> <span class="lbl">0일</span> <a class="btn" href="#P-05">🔔</a>
+        <div class="heat"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div></div>
+      <div class="box dash"><span class="m">3</span><a class="btn" href="#P-11">+ 챌린지 추가</a></div>
+      <div><span class="m">4</span><a class="btn">지난달 챌린지 가져오기</a></div>
+      <div class="bottom"><a class="on" href="#S-01">📖 다이어리</a><a href="#S-11">📊 통계</a><a href="#S-13">⚙ 설정</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>챌린지 줄</td><td>제목 + 1~31일 칸(그 달 일수만큼). 칸 탭 = 체크 토글(오늘·과거만). 연속일·달성률 표시. 제목 탭 = 편집</td><td><a href="#P-11">P-11</a></td></tr>
+      <tr><td>2</td><td>챌린지 🔔</td><td>챌린지별 체크 알림(예: 매일 21:00, 오늘 체크 안 했을 때만)</td><td><a href="#P-05">P-05</a></td></tr>
+      <tr><td>3</td><td>추가</td><td>종이는 3개, 앱은 기본 3칸 + 추가 가능(P1)</td><td><a href="#P-11">P-11</a></td></tr>
+      <tr><td>4</td><td>지난달 가져오기</td><td>지난달 챌린지 제목·알림을 복사(P1)</td><td>확인 창</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-10 ============ -->
+<section class="scr" id="S-10">
+  <h2>S-10 ② Monthly feedback</h2>
+  <div class="sub">F-M08 · <a href="#S-05">S-05 Weekly feedback</a>과 같은 구조(기간만 월) + 자유 노트</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><span><a class="btn" href="#S-01">주간</a><a class="btn pri">월간</a></span><a class="btn" href="#P-01">2026년 12월 ▼</a><a class="btn" href="#P-05">🔔</a></div>
+      <div class="tabs"><a href="#S-06">Focus board</a><a href="#S-07">Monthly focus</a><a href="#S-08">Calendar</a><a href="#S-09">Challenge</a><a class="on" href="#S-10">Monthly FB</a></div>
+      <div class="box"><span class="m">1</span><span class="lbl">이번 달 통계 (자동)</span><br>집중 72h · 낭비 30h · 시간 달성률 86% · 챌린지 64%</div>
+      <div class="grid2"><div class="box"><span class="lbl">이번 달 목표</span><br>★ 자소서 10개</div><div class="box"><span class="lbl">이번 달 결과</span><br>10/10 (100%) <a class="btn" href="#P-07">입력</a></div></div>
+      <div class="box" style="border:2px solid #111"><span class="m">2</span><span class="lbl">달성 → </span><b>왜 달성했나요? 성공 원리</b> ____</div>
+      <div class="q"><b>Q 시간 계획 점검</b> <a class="btn">O</a><a class="btn">△</a><a class="btn">X</a> ▸ … ▸ 다음 달은?</div>
+      <div class="q"><b>Q 집중 환경 점검</b> <a class="btn">O</a><a class="btn">△</a><a class="btn">X</a> ▸ … ▸ 다음 달은?</div>
+      <div class="q"><b>Q 방해 요소 점검</b> <a class="btn">O</a><a class="btn">△</a><a class="btn">X</a> ▸ … ▸ 다음 달은?</div>
+      <div class="box"><span class="m">3</span><span class="lbl">자유 노트 (줄 노트 1페이지)</span><br>________</div>
+      <div class="bottom"><a class="on" href="#S-01">📖 다이어리</a><a href="#S-11">📊 통계</a><a href="#S-13">⚙ 설정</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>월 통계 카드</td><td>집중/낭비 합계, 시간 달성률, 낭비율, 챌린지 달성률 자동. 탭 → 통계(이번 달)</td><td><a href="#S-11">S-11</a></td></tr>
+      <tr><td>2</td><td>달성/미달성 질문</td><td>S-05와 동일 규칙</td><td>—</td></tr>
+      <tr><td>3</td><td>자유 노트</td><td>종이의 줄 노트 페이지</td><td>—</td></tr>
+      <tr><td>—</td><td>🔔</td><td>월간 피드백 작성 알림(말일 21:00)</td><td><a href="#P-05">P-05</a></td></tr>
+      <tr><td>—</td><td>다음 달 연결</td><td>여기서 쓴 "다음 달은?" 답변이 다음 달 S-06/S-07 작성 시 참고 패널로 표시(P1)</td><td>—</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-11 ============ -->
+<section class="scr" id="S-11">
+  <h2>S-11 통계 (보조 화면)</h2>
+  <div class="sub">F-A01~A08 · 상세 지표: <a href="07-analytics.md">07-analytics.md</a></div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><b>통계</b><span><span class="m">1</span><span class="chip">일</span><span class="chip on">주</span><span class="chip">월</span><span class="chip">기간</span></span></div>
+      <div class="bar"><span>◀ 12월 1주차 ▶</span></div>
+      <div class="box"><span class="m">2</span>
+        <div class="grid2" style="font-size:11px"><div class="box">집중 18h ▲2h</div><div class="box">낭비 9h ▲3h</div><div class="box">시간 달성률 90%</div><div class="box">낭비율 129%</div><div class="box">목표 달성률 50%</div><div class="box">할 일 완료 70%</div></div></div>
+      <div class="box"><span class="m">3</span><span class="lbl">추세 (최근 12주)</span><div class="bars"><div style="height:40%"></div><div style="height:55%"></div><div style="height:30%"></div><div style="height:70%"></div><div style="height:60%"></div><div style="height:80%"></div></div></div>
+      <div class="box"><span class="m">4</span><span class="lbl">카테고리 분포</span><br>공부 ████ 10h<br>업무 ███ 8h<br>유튜브 ██ 5h</div>
+      <div class="box"><span class="m">5</span><span class="lbl">시간대 히트맵 [집중|낭비]</span><div class="heat"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span class="l1"></span><span class="l2"></span><span class="l3"></span><span></span><span class="l1"></span><span class="l2"></span><span></span></div></div>
+      <div class="box"><span class="m">6</span><span class="lbl">목표 vs 기록 (수행률: 했음/안 했음/자동)</span> · <span class="lbl">챌린지 · 회고 O/△/X 추세 · 낭비 원인</span></div>
+      <div class="bottom"><a href="#S-01">📖 다이어리</a><a class="on" href="#S-11">📊 통계</a><a href="#S-13">⚙ 설정</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>기간 선택</td><td>일/주/월/직접 기간. ◀ ▶ 이동. 주차는 다이어리와 같은 기준(목요일 소속)</td><td>기간 → 날짜 범위 선택</td></tr>
+      <tr><td>2</td><td>요약 카드</td><td>집중·낭비·시간 달성률·낭비율·목표 달성률·할 일 완료율, 지난 기간 대비 증감. 카드 탭 → 해당 다이어리 페이지(예: 낭비율 → S-04)</td><td>S-04 / S-05 등</td></tr>
+      <tr><td>3</td><td>추세</td><td>주별/월별 집중·낭비 막대 + 달성률 선. 막대 탭 → 그 주 Weekly</td><td><a href="#S-02">S-02</a></td></tr>
+      <tr><td>4</td><td>카테고리 분포</td><td>타입별(집중/낭비/일반) 묶음, 카테고리별 시간</td><td>—</td></tr>
+      <tr><td>5</td><td>시간대 히트맵</td><td>요일×시간(04~03). 집중/낭비 전환. Time tracker "유혹 시간대" 추천 근거</td><td>—</td></tr>
+      <tr><td>6</td><td>기타 카드</td><td>목표 vs 기록(목표 수행률, 자동 확정 비중, 카테고리별 차이), 챌린지, 회고 O/△/X 추세(P1), 낭비 원인 빈도(P1)</td><td>—</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-12 ============ -->
+<section class="scr" id="S-12">
+  <h2>S-12 알림 모아보기 (보조 화면)</h2>
+  <div class="sub">F-N06, F-N08 · 페이지마다 흩어진 알림을 한곳에서 관리 · 진입: 설정 → 알림</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><a class="btn" href="#S-13">← 설정</a><b>알림</b><span></span></div>
+      <div class="bar"><span class="m">1</span><span>전체 알림</span><span>[ON]</span></div>
+      <div class="bar"><span class="m">2</span><span>방해 금지 00:00~07:00</span><a class="btn">수정</a></div>
+      <div class="box"><span class="m">3</span><span class="lbl">작성 알림</span>
+        <div class="field">⑤ 일일 피드백 · 매일 22:30<span class="v">[ON] <a class="btn" href="#P-05">⋯</a></span></div>
+        <div class="field">⑥ 주간 피드백 · 토 21:00<span class="v">[ON]</span></div>
+        <div class="field">④ 주간 계획 · 일 09:00<span class="v">[ON]</span></div>
+        <div class="field">① 월간 목표 · 1일 09:00<span class="v">[ON]</span></div>
+        <div class="field">② 월간 피드백 · 말일 21:00<span class="v">[ON]</span></div>
+        <div class="field">① 시간 계획 · 매일 06:00<span class="v">[ON]</span></div>
+        <div class="field">④ 기록 체크인 · 2시간마다<span class="v">[OFF]</span></div></div>
+      <div class="box"><span class="m">4</span><span class="lbl">일정 알림</span>
+        <div class="field">12/1 09:00 ○○수업 (시작)<span class="v">[ON]</span></div>
+        <div class="field">12/4 14:00 면접 (30분 전)<span class="v">[ON]</span></div></div>
+      <div class="box"><span class="m">5</span><span class="lbl">챌린지 알림</span><div class="field">아침 7시 기상 · 매일 07:10<span class="v">[ON]</span></div></div>
+      <div><span class="m">6</span><a class="btn" href="#P-05">+ 사용자 정의 알림</a></div>
+      <div class="bottom"><a href="#S-01">📖 다이어리</a><a href="#S-11">📊 통계</a><a class="on" href="#S-13">⚙ 설정</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>전체 알림</td><td>모든 알림 일괄 ON/OFF</td><td>—</td></tr>
+      <tr><td>2</td><td>방해 금지</td><td>이 시간대엔 일정 알림 외 보류</td><td>시간 선택</td></tr>
+      <tr><td>3</td><td>작성 알림</td><td>각 줄 앞에 소속 페이지 번호. 스위치 = ON/OFF, ⋯ = 편집, 줄 탭 = 해당 페이지로 이동</td><td><a href="#P-05">P-05</a></td></tr>
+      <tr><td>4</td><td>일정 알림</td><td>블록·캘린더 일정에 설정된 알림(다가오는 순). 줄 탭 = 해당 블록</td><td><a href="#P-02">P-02</a></td></tr>
+      <tr><td>5</td><td>챌린지 알림</td><td>챌린지별</td><td><a href="#P-05">P-05</a></td></tr>
+      <tr><td>6</td><td>사용자 정의</td><td>문구·반복·시간·연결 페이지를 직접 정하는 알림</td><td><a href="#P-05">P-05</a></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-13 ============ -->
+<section class="scr" id="S-13">
+  <h2>S-13 설정 (보조 화면)</h2>
+  <div class="sub">F-S01~S04</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><b>설정</b></div>
+      <div class="box"><span class="m">1</span>
+        <div class="field">카테고리 관리<span class="v"><a class="btn" href="#S-14">›</a></span></div>
+        <div class="field">알림<span class="v"><a class="btn" href="#S-12">›</a></span></div></div>
+      <div class="box"><span class="m">2</span><span class="lbl">다이어리</span>
+        <div class="field">하루 시작 시각<span class="v">04:00</span></div>
+        <div class="field">주 시작 요일<span class="v">일요일</span></div>
+        <div class="field">기록 단위<span class="v">1시간</span></div>
+        <div class="field">목표 자동 확정<span class="v">ON</span></div>
+        <div class="field">타이머 장시간 경고<span class="v">3시간</span></div></div>
+      <div class="box"><span class="m">3</span><span class="lbl">데이터</span>
+        <div class="field">백업 파일 만들기<span class="v"><a class="btn">›</a></span></div>
+        <div class="field">백업에서 복원<span class="v"><a class="btn">›</a></span></div>
+        <div class="field">CSV 내보내기<span class="v"><a class="btn">›</a></span></div></div>
+      <div class="box"><span class="m">4</span><span class="lbl">화면</span><div class="field">다크 모드<span class="v">시스템</span></div><div class="field">앱 잠금<span class="v">OFF</span></div></div>
+      <div class="bottom"><a href="#S-01">📖 다이어리</a><a href="#S-11">📊 통계</a><a class="on" href="#S-13">⚙ 설정</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>관리 메뉴</td><td>카테고리 관리, 알림 모아보기</td><td><a href="#S-14">S-14</a> / <a href="#S-12">S-12</a></td></tr>
+      <tr><td>2</td><td>다이어리 기본값</td><td>하루 시작(04:00), 주 시작(일), 기록 단위(1시간/30분/10분), 목표 자동 확정(ON: 확인 안 한 목표를 다음날 04:00에 기록으로), 장시간 타이머 경고. 하루/주 시작을 바꾸면 "기존 기록의 날짜 묶음이 바뀝니다" 확인 창</td><td>확인 창</td></tr>
+      <tr><td>3</td><td>데이터</td><td>백업 파일 생성 → 파일 저장 창에서 내 저장장치(다운로드 등) 위치를 골라 저장 (2026-12-02 변경, 전에는 공유 시트). 복원 = 파일 선택 → "현재 데이터를 덮어씁니다" 확인. CSV = 기간 선택 후 내보내기</td><td>확인 창</td></tr>
+      <tr><td>4</td><td>화면</td><td>다크 모드(P1), 생체 인증 잠금(P1)</td><td>—</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ S-14 ============ -->
+<section class="scr" id="S-14">
+  <h2>S-14 카테고리 관리</h2>
+  <div class="sub">F-T06</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><a class="btn" href="#S-13">← 설정</a><b>카테고리</b><a class="btn">+ 추가</a></div>
+      <div class="box"><span class="m">1</span><span class="lbl">집중</span>
+        <div class="field">■ 공부 ☆즐겨찾기<span class="v"><a class="btn">편집</a></span></div>
+        <div class="field">■ 업무 ☆<span class="v"><a class="btn">편집</a></span></div></div>
+      <div class="box"><span class="lbl">낭비</span><div class="field">▨ SNS ☆<span class="v"><a class="btn">편집</a></span></div><div class="field">▨ 유튜브<span class="v"><a class="btn">편집</a></span></div></div>
+      <div class="box"><span class="lbl">일반</span><div class="field">□ 수면<span class="v"><a class="btn">편집</a></span></div><div class="field">□ 식사<span class="v"><a class="btn">편집</a></span></div></div>
+      <div class="box dash"><span class="m">2</span><b>편집 시트</b>
+        <div class="field">이름<span class="v">공부</span></div>
+        <div class="field">타입<span class="v">(●)집중 ( )낭비 ( )일반</span></div>
+        <div class="field">색 · 아이콘<span class="v">■ ▼</span></div>
+        <div class="field">빠른 시작에 표시<span class="v">☑</span></div>
+        <div class="field">기본 알림<span class="v">없음 ▼</span></div>
+        <a class="btn">보관</a> <a class="btn pri">저장</a></div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>카테고리 목록</td><td>타입별 묶음. 길게 눌러 순서 변경. ☆ = 오늘 보기 빠른 시작 버튼(최대 4개)</td><td>—</td></tr>
+      <tr><td>2</td><td>편집 시트</td><td>이름·타입·색·아이콘·즐겨찾기·기본 알림 <b>모두 언제든 수정</b>. 같은 시트를 입력 시트(P-02)에서 칩 길게 누르기로도 연다. 삭제 대신 "보관"(과거 기록 보존). 타입 변경 시 과거 통계도 바뀐다는 안내. 집중 → 낭비/일반으로 바꾸면 그 카테고리의 미래 목표 블록 처리(기록으로 두기/삭제) 확인</td><td>확인 창</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 팝업 ============ -->
+<section class="scr" id="P-01">
+  <h2>P-01 월/주 이동 캘린더</h2>
+  <div class="sub">헤더 "12월 1주차 ▼" 탭 시. 페이지 이동의 기본 수단(결정: 캘린더 선택 + 스와이프)</div>
+  <div class="row">
+    <div class="phone dim" style="height:440px">
+      <div class="sheet">
+        <div class="bar"><span>◀ 2026년 12월 ▶</span><span class="m">1</span><a class="btn pri" href="#S-06">월간 페이지 열기</a></div>
+        <table class="wk"><tr><th></th><th>일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th></tr>
+          <tr><th><span class="m">2</span><a href="#S-02">1주</a></th><td>29</td><td>30</td><td class="a">1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+          <tr><th>2주 ✓</th><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+          <tr><th>3주</th><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td></tr>
+          <tr><th>4주</th><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td></tr>
+          <tr><th>5주</th><td>27</td><td>28</td><td>29</td><td>30</td><td>31</td><td>1</td><td>2</td></tr></table>
+        <div class="lbl"><span class="m">3</span>날짜 탭 → 그날 오늘 보기 · <span class="m">4</span><a class="btn" href="#S-01">오늘로</a></div>
+      </div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>월간 페이지 열기</td><td>표시 중인 달의 월간 페이지 묶음으로</td><td><a href="#S-06">S-06</a></td></tr>
+      <tr><td>2</td><td>주차 라벨</td><td>탭 → 그 주의 Weekly. 주차는 목요일이 속한 달 기준(11/29~12/5 = 12월 1주). 작성 완료 주는 ✓</td><td><a href="#S-02">S-02</a></td></tr>
+      <tr><td>3</td><td>날짜</td><td>탭 → 그 날짜의 오늘 보기</td><td><a href="#S-01">S-01</a></td></tr>
+      <tr><td>4</td><td>오늘로</td><td>오늘 보기로 바로 복귀</td><td><a href="#S-01">S-01</a></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="scr" id="P-02">
+  <h2>P-02 입력 / 편집 (바텀시트) — 카테고리 타입별로 폼이 다름</h2>
+  <div class="sub">타임라인 빈칸 드래그(추가) 또는 블록 탭(편집) · F-T01, F-T04, F-T05, F-T06, F-T12, F-N02 · 순서: ① 카테고리 고르기 → ② 타입에 맞는 폼</div>
+  <div class="row">
+    <div class="phone dim" style="height:300px">
+      <div class="sheet">
+        <div class="bar"><b>13:00 ~ 16:00 무엇을 했나요?</b></div>
+        <span class="m">1</span><span class="lbl">집중</span><br><span class="chip on">공부</span><span class="chip">업무</span><span class="chip">독서</span><br>
+        <span class="lbl">낭비</span><br><span class="chip">SNS</span><span class="chip">유튜브</span><br>
+        <span class="lbl">일반</span><br><span class="chip">수면</span><span class="chip">식사</span><span class="chip">이동</span><br>
+        <span class="m">2</span><a class="btn" href="#S-14">+ 새 카테고리</a> <span class="lbl">칩 길게 누르기 = 수정</span>
+      </div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>카테고리 선택</td><td>드래그 직후 먼저 나오는 단계. 타입별 묶음, 최근 사용 순. 칩을 고르면 그 타입의 폼(아래 A/B/C)으로 바뀜. 블록 편집 시에는 이 단계를 건너뛰고 폼부터</td><td>—</td></tr>
+      <tr><td>2</td><td>카테고리 즉시 추가·수정</td><td>"+ 새 카테고리" = 이름·타입·색 간단 입력 후 바로 선택. 칩 길게 누르기 = 이름·색·타입 수정(S-14와 같은 편집 시트)</td><td><a href="#S-14">S-14</a> 편집 시트</td></tr>
+    </table>
+  </div>
+
+  <div class="row" style="margin-top:16px">
+    <div class="phone dim" style="height:560px">
+      <div class="sheet">
+        <div class="lbl">A. 집중 카테고리 폼</div>
+        <div class="bar"><b>■ 공부</b><span><span class="m">3</span><span class="chip on">목표</span><span class="chip">기록</span></span></div>
+        <div class="field">제목<span class="v">자소서 신규 문항</span></div>
+        <div class="field"><span class="m">4</span>시간<span class="v">13:00 ~ 16:00 (3h)</span></div>
+        <div class="field"><span class="m">5</span>반복 <span class="lbl">(목표만)</span><span class="v">안 함 ▼</span></div>
+        <div class="field"><span class="m">5</span>🔔 알림 <span class="lbl">(목표만)</span><span class="v">시작 시 · 종료 시 <a class="btn" href="#P-05">⋯</a></span></div>
+        <div class="field">메모<span class="v">____</span></div>
+        <div class="variant"><span class="m">6</span><b>편집 중인 블록이 지난 목표일 때</b><br>상태: 예정 · <a class="btn pri">✓ 했음</a><a class="btn">✕ 안 했음</a><br><span class="lbl">✓ = 같은 시간 기록 생성(시간 조정 가능)</span></div>
+        <div style="margin-top:6px"><span class="m">7</span><a class="btn">분할</a> <a class="btn">삭제</a> <a class="btn pri" href="#S-01">저장</a></div>
+      </div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>3</td><td>목표 / 기록</td><td><b>집중 카테고리만 표시.</b> 기본값 = <b>최근에 입력한 값</b>(앱을 껐다 켜도 유지). 목표 = 흰 바탕 테두리 화살표, 기록 = 채운 화살표로 저장·표시</td><td>—</td></tr>
+      <tr><td>4</td><td>시간</td><td>드래그 범위 자동 입력, 기록 단위(기본 1시간)로 맞춤. 직접 수정 가능(분 단위 허용). 같은 종류(기록끼리)와 겹치면 "덮어쓰기/잘라내기" 선택. 목표와 기록은 겹쳐도 됨(칸 분할 표시)</td><td>시간 선택기</td></tr>
+      <tr><td>5</td><td>반복 · 🔔 알림</td><td>목표일 때만 노출. 반복 = 매일/평일/요일/종료일. 알림 = 시작 시·N분 전·종료 시</td><td><a href="#P-05">P-05</a></td></tr>
+      <tr><td>6</td><td>목표 확인</td><td>지난 목표 블록 편집 시에만. ✓ 했음 = 기록 생성, ✕ 안 했음 = 미수행. 아무것도 안 하면 다음날 04:00 자동 기록 확정(설정)</td><td>—</td></tr>
+      <tr><td>7</td><td>하단 버튼</td><td>분할 = 중간 시각에서 둘로. 삭제는 확인 창</td><td>확인 창</td></tr>
+    </table>
+  </div>
+
+  <div class="row" style="margin-top:16px">
+    <div class="phone dim" style="height:420px">
+      <div class="sheet">
+        <div class="lbl">B. 낭비 카테고리 폼 (기록 전용)</div>
+        <div class="bar"><b>▨ 유튜브</b><span class="lbl">기록</span></div>
+        <div class="field">시간<span class="v">23:00 ~ 02:00 (3h)</span></div>
+        <div class="field"><span class="m">8</span>원인 <span class="v"></span></div>
+        <div><span class="lbl">환경</span> <span class="chip">침대</span><span class="chip">혼자</span> <span class="lbl">사람</span> <span class="chip">친구</span></div>
+        <div><span class="lbl">매개체</span> <span class="chip on">유튜브 앱</span> <span class="lbl">감정</span> <span class="chip on">피곤</span><span class="chip">불안</span> <a class="btn">+</a></div>
+        <div class="field">메모<span class="v">____</span></div>
+        <div style="text-align:right"><a class="btn">삭제</a> <a class="btn pri" href="#S-01">저장</a></div>
+        <hr>
+        <div class="lbl">C. 일반 카테고리 폼 (기록 전용, 최소 입력)</div>
+        <div class="bar"><b>□ 식사</b><span class="lbl">기록</span></div>
+        <div class="field">시간<span class="v">12:00 ~ 13:00</span></div>
+        <div style="text-align:right"><a class="btn pri" href="#S-01">저장</a></div>
+      </div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>—</td><td>낭비 폼</td><td>목표/기록 선택 없음(항상 기록). 반복·알림 없음. 빗금 화살표로 표시</td><td>—</td></tr>
+      <tr><td>8</td><td>원인 칩</td><td>환경·사람·매개체·감정 칩(이전에 쓴 값 + S-07 방해요소에서 자동 생성, + 로 추가). 선택은 선택 사항. Time tracker 원인 분석 추천에 집계</td><td>—</td></tr>
+      <tr><td>—</td><td>일반 폼</td><td>시간만 입력(제목·메모는 "더보기"로 숨김). 저장 버튼 하나</td><td>—</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="scr" id="P-03">
+  <h2>P-03 타이머 시작 – 카테고리 선택</h2>
+  <div class="sub">빠른 시작 "더보기" 탭 시 · F-T02</div>
+  <div class="row">
+    <div class="phone dim" style="height:380px">
+      <div class="sheet">
+        <b>무엇을 시작할까요?</b>
+        <div class="lbl">집중</div><a class="btn" href="#P-04">공부</a><a class="btn" href="#P-04">업무</a><a class="btn" href="#P-04">독서</a>
+        <div class="lbl">낭비</div><a class="btn" href="#P-04">SNS</a><a class="btn" href="#P-04">유튜브</a>
+        <div class="lbl">일반</div><a class="btn" href="#P-04">식사</a><a class="btn" href="#P-04">이동</a>
+        <div class="field"><span class="m">1</span>제목(선택)<span class="v">____</span></div>
+        <div class="field"><span class="m">2</span>시작 시각<span class="v">지금 ▼ (예: 10분 전부터)</span></div>
+      </div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>—</td><td>카테고리 버튼</td><td>탭 즉시 시작, 시트 닫힘 → 타이머 바 표시. 타이머 결과는 항상 <b>기록</b>(목표/기록 선택 없음). 실행 중이던 타이머는 지금 시각으로 종료·저장</td><td>타이머 바 → <a href="#P-04">P-04</a></td></tr>
+      <tr><td>1</td><td>제목</td><td>선택 입력(블록 라벨)</td><td>—</td></tr>
+      <tr><td>2</td><td>시작 시각</td><td>깜빡하고 늦게 켰을 때 과거 시각부터 시작</td><td>시간 선택기</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="scr" id="P-04">
+  <h2>P-04 실행 중 타이머 (타이머 바 확장)</h2>
+  <div class="sub">F-T02, F-N04, F-N05 · 앱이 꺼져도 시작 시각 기준 복원, Android 상단에 상시 알림</div>
+  <div class="row">
+    <div class="phone dim" style="height:360px">
+      <div class="sheet">
+        <div style="text-align:center"><span class="lbl">● 공부 · 자소서</span><br><b style="font-size:26px">01:24:10</b><br><span class="lbl">13:00 시작</span></div>
+        <div style="text-align:center;margin:8px 0"><span class="m">1</span><a class="btn pri" href="#S-01">■ 정지·저장</a> <span class="m">2</span><a class="btn" href="#P-03">⇄ 전환</a> <span class="m">3</span><a class="btn">시작 시각 수정</a> <span class="m">4</span><a class="btn">취소(기록 안 함)</a></div>
+      </div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>1</td><td>정지·저장</td><td>지금 시각까지를 실제 기록으로 저장, 타임라인에 화살표 생성</td><td><a href="#S-01">S-01</a></td></tr>
+      <tr><td>2</td><td>전환</td><td>지금 시각에 현재 기록 종료 + 다른 카테고리 시작</td><td><a href="#P-03">P-03</a></td></tr>
+      <tr><td>3</td><td>시작 시각 수정</td><td>늦게 켰을 때 보정</td><td>시간 선택기</td></tr>
+      <tr><td>4</td><td>취소</td><td>기록하지 않고 종료(확인 창)</td><td>확인 창</td></tr>
+      <tr><td>—</td><td>장시간 경고</td><td>설정 시간(기본 3h) 넘으면 알림 "아직 공부 중인가요? [계속][지금 정지][다른 시각에 정지]"</td><td><a href="#N">N</a></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="scr" id="P-05">
+  <h2>P-05 🔔 알림 설정 (바텀시트)</h2>
+  <div class="sub">모든 페이지의 🔔, 블록·챌린지의 알림, 알림 모아보기 ⋯ 에서 공통 사용 · F-N01~N03, F-N07, F-N09</div>
+  <div class="row">
+    <div class="phone dim" style="height:470px">
+      <div class="sheet">
+        <div class="bar"><b>⑤ Daily feedback 알림</b><span>[ON]</span></div>
+        <div class="field"><span class="m">1</span>반복<span class="v"><span class="chip on">매일</span><span class="chip">요일</span><span class="chip">매월 N일</span><span class="chip">말일</span></span></div>
+        <div class="field"><span class="m">2</span>시간<span class="v">22:30</span></div>
+        <div class="field"><span class="m">3</span>문구<span class="v">오늘 하루를 돌아볼 시간이에요</span></div>
+        <div class="field"><span class="m">4</span>작성 완료 시 생략<span class="v">☑</span></div>
+        <div class="field"><span class="m">5</span>미작성 시 다시 알림<span class="v">안 함 ▼</span></div>
+        <div style="margin-top:6px"><a class="btn">이 알림 삭제</a> <a class="btn pri">저장</a></div>
+      </div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>—</td><td>제목</td><td>어느 페이지(또는 블록·챌린지)에 붙은 알림인지 표시. 알림을 누르면 이 페이지가 열림</td><td>—</td></tr>
+      <tr><td>1</td><td>반복</td><td>매일 / 요일 선택 / 매월 N일 / 말일. 일정 블록이면 "시작 시·N분 전·종료 시"로 바뀜</td><td>—</td></tr>
+      <tr><td>2</td><td>시간</td><td>시간 선택기</td><td>—</td></tr>
+      <tr><td>3</td><td>문구</td><td>기본 문구 제공, 수정 가능</td><td>—</td></tr>
+      <tr><td>4</td><td>작성 완료 시 생략</td><td>작성 알림만: 이미 쓴 날엔 보내지 않음</td><td>—</td></tr>
+      <tr><td>5</td><td>다시 알림</td><td>미작성 시 30분/1시간 뒤, 또는 다음 날까지(월간 목표는 3일까지)</td><td>—</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="scr" id="P-06">
+  <h2>P-06 할 일 편집</h2>
+  <div class="sub">F-W03 · 오늘 보기/Weekly의 할 일 ⋯ 또는 +</div>
+  <div class="row">
+    <div class="phone dim" style="height:340px">
+      <div class="sheet">
+        <div class="field">할 일<span class="v">자소서 신규 문항</span></div>
+        <div class="field">날짜<span class="v">12/1 (화)</span></div>
+        <div class="field">🔔 알림<span class="v">없음 ▼</span></div>
+        <div style="margin-top:6px"><a class="btn">→ 내일로 넘기기</a> <a class="btn">삭제</a> <a class="btn pri">저장</a></div>
+      </div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>—</td><td>내일로 넘기기</td><td>미완료 항목을 다음 날 목록으로 이동(원래 날엔 "→ 넘김" 흔적)</td><td>—</td></tr>
+      <tr><td>—</td><td>알림</td><td>특정 시각 1회 알림</td><td>시간 선택기</td></tr>
+      <tr><td>—</td><td>일괄 넘기기</td><td>하루가 끝났을 때 미완료가 있으면 다음 날 처음 열 때 "어제 미완료 2개 가져올까요?" 확인</td><td>확인 창</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="scr" id="P-07">
+  <h2>P-07 수치 목표 / 결과 입력</h2>
+  <div class="sub">집중 목표·Weekly focus·피드백 결과 · 시간과 별개인 "목표 달성률"</div>
+  <div class="row">
+    <div class="phone dim" style="height:360px">
+      <div class="dialog">
+        <b>수치 목표</b>
+        <div class="field">목표<span class="v">자소서 제출</span></div>
+        <div class="field">목표값 · 단위<span class="v">10 · 개</span></div>
+        <div class="field">기한<span class="v">12/31</span></div>
+        <div class="field">현재 결과<span class="v">4 &nbsp;<a class="btn">−</a><a class="btn">+</a></span></div>
+        <div class="lbl">목표 달성률 40%</div>
+        <div style="text-align:right"><a class="btn">수치 없이 쓰기</a> <a class="btn pri">저장</a></div>
+      </div>
+    </div>
+    <table class="desc">
+      <tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>—</td><td>목표값·단위</td><td>강의 예시 "신청서 접수 100건"처럼 숫자 목표. SMART M 체크 판단에 사용</td><td>—</td></tr>
+      <tr><td>—</td><td>기한</td><td>SMART T 판단에 사용</td><td>—</td></tr>
+      <tr><td>—</td><td>현재 결과</td><td>+/− 로 빠르게 누적. 피드백 페이지의 "결과"와 같은 값</td><td>—</td></tr>
+      <tr><td>—</td><td>수치 없이 쓰기</td><td>숫자로 못 세우는 목표는 문장만. 이 경우 피드백에서 달성/미달성을 직접 선택</td><td>—</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="scr" id="P-08">
+  <h2>P-08 사분면 배치</h2>
+  <div class="sub">Focus board 미배치 항목 탭 시(드래그 대안)</div>
+  <div class="row">
+    <div class="phone dim" style="height:300px">
+      <div class="dialog"><b>"토익 접수" 어디에 둘까요?</b><br>
+        <a class="btn">중요·긴급</a><a class="btn">중요</a><br><a class="btn">긴급</a><a class="btn">둘 다 아님</a></div>
+    </div>
+    <table class="desc"><tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>—</td><td>사분면 버튼</td><td>선택 즉시 배치·닫힘</td><td><a href="#S-06">S-06</a></td></tr></table>
+  </div>
+</section>
+
+<section class="scr" id="P-09">
+  <h2>P-09 SMART 도움말</h2>
+  <div class="sub">S-07 ⓘ · 인쇄본 라벨 + 강의 정의</div>
+  <div class="row">
+    <div class="phone dim" style="height:420px">
+      <div class="dialog" style="top:60px;font-size:12px">
+        <b>목표 체크리스트</b>
+        <div>S Specific — 대상과 최종 결과물이 명시되어 있나요?</div>
+        <div>M Measurable — 객관적인 수치·결과물로 확인할 수 있나요? <span class="lbl">(수치 목표 입력됨 ✓)</span></div>
+        <div>A Action Oriented — 실천 계획이 포함되었나요?<br><span class="lbl">강의: 과제별 예상 소요시간 합이 가용시간 이내인가요? (60h / 52h ⚠)</span></div>
+        <div>R Realistic — 현실적인가요?<br><span class="lbl">강의: 상위 목표(취업·KPI)에 기여하나요?</span></div>
+        <div>T Time Based — 완료 날짜가 명시되어 있나요? <span class="lbl">(기한 12/31 ✓)</span></div>
+        <div style="text-align:right"><a class="btn pri" href="#S-07">닫기</a></div>
+      </div>
+    </div>
+    <table class="desc"><tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>—</td><td>도움말</td><td>체크는 사용자가 직접. 앱은 입력값으로 판단 근거만 표시(✓/⚠)</td><td>—</td></tr></table>
+  </div>
+</section>
+
+<section class="scr" id="P-10">
+  <h2>P-10 날짜 메모 · 일정</h2>
+  <div class="sub">Calendar 날짜 탭 시 · F-M09</div>
+  <div class="row">
+    <div class="phone dim" style="height:340px">
+      <div class="sheet">
+        <div class="bar"><span><span class="chip on">메모</span><span class="chip">일정</span></span><b>12/4 (금)</b></div>
+        <div class="field">내용<span class="v">면접</span></div>
+        <div class="field">(일정) 시간<span class="v">14:00~15:00</span></div>
+        <div class="field">(일정) 🔔<span class="v">30분 전</span></div>
+        <div class="field">(일정) 타임테이블에 목표 블록으로도 추가<span class="v">☐ (집중 카테고리 선택 시)</span></div>
+        <div style="text-align:right"><a class="btn pri">저장</a></div>
+      </div>
+    </div>
+    <table class="desc"><tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>—</td><td>메모/일정</td><td>메모 = 날짜 칸 텍스트. 일정 = 시간 + 알림(캘린더에만 표시). 선택하면 집중 카테고리를 골라 그 주 Weekly에 목표 블록으로도 추가</td><td>—</td></tr></table>
+  </div>
+</section>
+
+<section class="scr" id="P-11">
+  <h2>P-11 챌린지 편집</h2>
+  <div class="sub">S-09 제목 탭/추가</div>
+  <div class="row">
+    <div class="phone dim" style="height:300px">
+      <div class="sheet">
+        <div class="field">Title<span class="v">아침 7시 기상</span></div>
+        <div class="field">🔔 체크 알림<span class="v">매일 07:10</span></div>
+        <div style="text-align:right"><a class="btn">삭제</a> <a class="btn pri">저장</a></div>
+      </div>
+    </div>
+    <table class="desc"><tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>—</td><td>체크 알림</td><td>오늘 체크하지 않았을 때만 발송. 알림의 [체크] 버튼으로 앱 열지 않고 체크</td><td><a href="#N">N</a></td></tr></table>
+  </div>
+</section>
+
+<section class="scr" id="P-12">
+  <h2>P-12 원인 추천 선택</h2>
+  <div class="sub">Time tracker 원인 칸의 "추천" · 기록 데이터 기반</div>
+  <div class="row">
+    <div class="phone dim" style="height:320px">
+      <div class="sheet">
+        <b>유혹이 가장 많은 시간대</b>
+        <div class="chk">○ 23~01시 (낭비 5h, 이번 주 최다)</div>
+        <div class="chk">○ 11~12시 (낭비 2h)</div>
+        <div class="chk">○ 직접 입력</div>
+        <div class="lbl">근거 보기 → 통계 히트맵</div>
+        <div style="text-align:right"><a class="btn pri" href="#S-04">선택</a></div>
+      </div>
+    </div>
+    <table class="desc"><tr><th>#</th><th>요소</th><th>동작 / 설명</th><th>이동·팝업</th></tr>
+      <tr><td>—</td><td>추천 후보</td><td>시간대 = 낭비가 많은 시간, 매개체 = 많이 쓴 낭비 카테고리, 기타 칸 = S-07 방해요소·블록 원인 태그. 선택하면 칸에 입력(수정 가능)</td><td><a href="#S-11">S-11</a></td></tr></table>
+  </div>
+</section>
+
+<!-- ============ 앱 밖 ============ -->
+<section class="scr" id="N">
+  <h2>N 시스템 알림 (Android 알림창)</h2>
+  <div class="sub">알림 본문 탭 = 소속 페이지 열기 · 버튼 = 앱 열지 않고 처리</div>
+  <div class="row">
+    <div style="width:330px">
+      <div class="noti"><b>⑤ Daily feedback</b> · 22:30<br>오늘 하루를 돌아볼 시간이에요 <br><a class="btn" href="#S-03">쓰기</a><a class="btn">30분 뒤</a></div>
+      <div class="noti"><b>④ 목표 시작</b> · 13:00<br>"자소서" 목표 시간이에요<br><a class="btn" href="#P-04">▶ 타이머 시작</a><a class="btn">건너뛰기</a></div>
+      <div class="noti"><b>④ 목표 종료</b> · 16:00<br>"자소서" 목표 시간이 끝났어요. 했나요?<br><a class="btn">✓ 했음</a><a class="btn">✕ 안 했음</a><a class="btn">15분 연장</a></div>
+      <div class="noti"><b>타이머 (상시)</b><br>● 공부 01:24:10<br><a class="btn">■ 정지</a><a class="btn">⇄ 전환</a></div>
+      <div class="noti"><b>③ 챌린지</b> · 07:10<br>아침 7시 기상 체크하세요<br><a class="btn">✓ 체크</a></div>
+      <div class="noti"><b>① 집중 목표 시간</b> · 06:00<br>자소서 10개 — 집중 시간입니다<br><a class="btn">▶ 공부 시작</a></div>
+    </div>
+    <table class="desc plain">
+      <tr><th>알림</th><th>버튼 동작</th></tr>
+      <tr><td>작성 알림</td><td>쓰기 = 해당 페이지 열기, 30분 뒤 = 다시 알림</td></tr>
+      <tr><td>목표 시작</td><td>타이머 시작 = 목표 블록 카테고리로 타이머 시작(목표와 연결, 정지 시 ✓ 처리), 건너뛰기 = 알림만 닫기</td></tr>
+      <tr><td>목표 종료</td><td>✓ 했음 = 목표를 기록으로 확정, ✕ 안 했음 = 미수행, 15분 연장 = 종료 알림 미룸. 무응답이면 다음날 04:00 자동 확정</td></tr>
+      <tr><td>타이머 상시</td><td>Android 포그라운드 알림. 정지/전환(전환은 앱 열림)</td></tr>
+      <tr><td>챌린지</td><td>✓ 체크 = 오늘 칸 체크</td></tr>
+      <tr><td>시간 계획</td><td>Step 5 시간대 시작 시. 버튼 = 첫 번째 즐겨찾기 집중 카테고리 타이머</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="scr" id="W">
+  <h2>W 홈 화면 위젯</h2>
+  <div class="sub">F-WG01~05 · Android 먼저 · 위젯 탭 = 해당 페이지 열기</div>
+  <div class="row">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="widget"><b>W-01 주간 타임테이블 (4×4)</b> · 12월 1주차 · 시간 달성률 90%<br><span class="lbl">A사·B사 자소서 완성</span>
+        <div style="display:flex;gap:3px">
+          <div class="lbl" style="display:flex;flex-direction:column;justify-content:space-between;font-size:8px"><span>04</span><span>10</span><span>16</span><span>22</span><span>03</span></div>
+          <div style="flex:1"><div class="lbl" style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:9px"><span>일</span><span>월</span><span style="font-weight:700">화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+          <div class="mini" id="wmini" style="grid-template-columns:repeat(7,1fr);grid-auto-flow:column;grid-template-rows:repeat(24,5px)"></div></div>
+        </div>
+        <div class="lbl" style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:9px;margin-left:14px"><span>4/2</span><span>5/0</span><span>3/1</span><span>-</span><span>-</span><span>-</span><span>-</span></div>
+        <div class="lbl">집중/낭비(h) · 회색=기록 · 흰 테두리=목표 · 빗금=낭비 · 빨간 선=지금</div></div>
+      <div class="widget"><b>W-02 월간 캘린더 (4×4)</b> · 12월 · ★ 자소서 10개 4/10 · 시간 달성률 86%
+        <table class="wk" style="font-size:9px;margin-top:4px">
+          <tr><th>일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th></tr>
+          <tr><td style="color:#999">29</td><td style="color:#999">30</td><td class="a" style="outline:2px solid #111;outline-offset:-2px">1<br>•</td><td>2</td><td>3</td><td>4<br>면접</td><td>5</td></tr>
+          <tr><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+          <tr><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td></tr>
+          <tr><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td></tr>
+          <tr><td>27</td><td>28</td><td>29</td><td>30</td><td>31</td><td></td><td></td></tr>
+        </table>
+        <div class="lbl">S-08 Calendar와 동일 · 칸 색 = 그날 집중시간 · • = 메모 · 굵은 테두리 = 오늘</div></div>
+      <div class="widget"><b>W-06 주간 요약 (4×2, P1)</b><br>
+        <div class="bars"><div style="height:60%"></div><div style="height:80%"></div><div style="height:45%"></div><div style="height:10%"></div><div style="height:0"></div><div style="height:0"></div><div style="height:0"></div></div>
+        <div class="lbl">요일별 집중 막대</div></div>
+      <script>
+        (function(){
+          // 와이어프레임용 예시 데이터: a=기록, w=낭비, p=목표
+          var week = [
+            {a:[[6,10]], w:[[19,22]]}, {a:[[5,8],[12,14]], p:[[15,17]]}, {a:[[5,8]], p:[[7,10]], w:[[19,21]]},
+            {p:[[4,6],[9,12]]}, {p:[[4,6]]}, {p:[[4,6]]}, {}
+          ];
+          function cls(d,h){ if(!d) return ''; var c='';
+            ['p','a','w'].forEach(function(k){ (d[k]||[]).forEach(function(r){ if(h>=r[0]&&h<r[1]) c=k; }); }); return c; }
+          var wm=document.getElementById('wmini'), html='';
+          for(var d=0; d<7; d++) for(var h=0; h<24; h++){ var c=cls(week[d],h); if(d===2&&h===9) c+=' now'; html+='<i class="'+c+'"></i>'; }
+          wm.innerHTML=html;
+        })();
+      </script>
+      <div class="widget"><b>W-03 오늘 (2×2, P1)</b><br>지금 목표: 자소서 13~16 <a class="btn">✓ 했음</a><br>다음: 영어 20~21<br>집중 3h · 낭비 1h</div>
+      <div class="widget"><b>W-04 타이머 (4×1, P1)</b><br>● 공부 01:24 <a class="btn">■</a> | <a class="btn">공부</a><a class="btn">업무</a><a class="btn">SNS</a></div>
+      <div class="widget"><b>W-05 챌린지 (2×1, P1)</b><br>아침 기상 <a class="btn">✓</a> 물 2L <a class="btn">☐</a></div>
+    </div>
+    <table class="desc plain">
+      <tr><th>위젯</th><th>탭하면</th><th>비고</th></tr>
+      <tr><td>W-01 주간 타임테이블</td><td><a href="#S-02">S-02 Weekly</a> (요일 열 탭 = 그날 <a href="#S-01">오늘 보기</a>)</td><td>P0. 7일 × 04~03시 한눈에. 목표·기록·낭비 모양 구분, 지금 시각 선. 기록이 바뀔 때마다 갱신</td></tr>
+      <tr><td>W-02 월간 캘린더</td><td>날짜 탭 = 그날 <a href="#S-01">오늘 보기</a>, 상단 탭 = <a href="#S-08">S-08 Calendar</a></td><td>P0. S-08 캘린더와 같은 모양(일정 제목·메모 점·집중시간 색·오늘 강조)</td></tr>
+      <tr><td>W-06 주간 요약</td><td><a href="#S-02">S-02</a></td><td>P1. 작은 크기(4×2)용 막대</td></tr>
+      <tr><td>W-03 오늘</td><td><a href="#S-01">S-01 오늘 보기</a> · ✓ = 앱 열지 않고 목표 확정</td><td>P1</td></tr>
+      <tr><td>W-04 타이머</td><td>버튼 = 앱 열지 않고 시작/정지</td><td>P1</td></tr>
+      <tr><td>W-05 챌린지</td><td>버튼 = 앱 열지 않고 체크</td><td>P1</td></tr>
+    </table>
+  </div>
+</section>
+
+</div>
+</main>
+</body>
+</html>

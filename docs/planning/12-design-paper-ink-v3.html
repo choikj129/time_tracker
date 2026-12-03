@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>종이 잉크 v3</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gamja+Flower&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+  :root { --page: #EEF0F3; --text: #23262B; --muted: #5B6270; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font-family: "Pretendard", system-ui, sans-serif; line-height: 1.55; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #1F3A5F; outline-offset: 2px; }
+  .doc { max-width: 1180px; margin: 0 auto; padding: 32px 20px 80px; }
+  .doc h1 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.3px; }
+  .doc h2 { font-size: 20px; margin: 48px 0 10px; letter-spacing: -.2px; }
+  .doc p { max-width: 72ch; color: var(--muted); margin: 0 0 8px; }
+  table.t { border-collapse: collapse; width: 100%; max-width: 980px; background: #fff; font-size: 14px; }
+  table.t th, table.t td { border: 1px solid #D5D8DE; padding: 8px 10px; text-align: left; vertical-align: top; }
+  table.t th { background: #E4E7EC; }
+  .phones { display: flex; gap: 36px; flex-wrap: wrap; margin-top: 14px; }
+  figure { margin: 0; }
+  figcaption { font-size: 13.5px; color: var(--muted); margin-top: 18px; max-width: 340px; }
+  figcaption b { color: var(--text); }
+
+  /* font comparison */
+  .fonts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; max-width: 1060px; }
+  .fcard { background: #F7F8F6; border-radius: 14px; padding: 14px 16px; border: 2px solid transparent; }
+  .fcard.pick { border-color: #1F3A5F; }
+  .fcard h3 { margin: 0 0 2px; font-size: 15px; }
+  .fcard .meta { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .fcard .s1 { font-size: 24px; color: #1F3A5F; line-height: 1.2; }
+  .fcard .s2 { font-size: 17px; color: #1F3A5F; margin-top: 6px; line-height: 1.3; }
+  .fcard .s3 { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .f-gaegu { font-family: "Gaegu", cursive; font-weight: 700; }
+  .f-gamja { font-family: "Gamja Flower", cursive; }
+  .f-pen { font-family: "Nanum Pen Script", cursive; }
+
+  /* ================= tokens ================= */
+  .p3 {
+    --paper: #F6F7F4; --rule: #E3E5E0; --card: #FFFFFF;
+    --ink: #22252A; --sub: #6B7079; --pen: #1F3A5F; --pencil: #80858A; --red: #C8102E; --soft: #A9ADA6;
+    --hl-blue: rgba(140, 196, 255, .42); --hl-pink: rgba(255, 150, 180, .42); --hl-yellow: rgba(255, 222, 70, .6); --hl-grey: rgba(169, 173, 166, .26);
+    --tint-blue: #E7F0FB; --tint-pink: #FCE9EF; --note: #FFF5C2;
+    --hand: "Gaegu", cursive;
+    font-family: "Pretendard", system-ui, sans-serif; letter-spacing: -.2px;
+  }
+  .hand { font-family: var(--hand); font-weight: 700; letter-spacing: 0; }
+
+  /* ================= phone ================= */
+  .phone { width: 340px; height: 720px; border-radius: 34px; overflow: hidden; position: relative;
+           box-shadow: 0 0 0 9px #2B2F36, 0 20px 40px rgba(20,25,35,.18); background: var(--paper); color: var(--ink); }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .status { height: 26px; flex: none; font-size: 11px; display: flex; justify-content: space-between; padding: 7px 22px 0; color: var(--sub); }
+  .scroll { flex: 1; overflow: hidden; position: relative; }
+
+  .top { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 8px 14px 4px 20px; }
+  .top .d { font-size: 21px; font-weight: 700; letter-spacing: -.5px; }
+  .top .w { font-size: 12.5px; color: var(--sub); }
+  .iconbtn { border: 0; background: none; width: 40px; height: 40px; display: grid; place-items: center; color: var(--sub); border-radius: 50%; }
+  .iconbtn svg { width: 22px; height: 22px; }
+
+  .tabs { flex: none; display: flex; padding: 2px 12px 8px; }
+  .tabs a { flex: 1; text-align: center; font-size: 13.5px; padding: 4px 0; color: var(--sub); text-decoration: none; }
+  .tabs a.on { color: var(--ink); font-weight: 600; }
+  .tabs a.on span { background: linear-gradient(transparent 58%, var(--hl-yellow) 58% 94%, transparent 94%); padding: 0 3px; }
+
+  /* summary card: goal + totals merged */
+  .card { margin: 4px 16px 10px; padding: 12px 14px; background: var(--card); border-radius: 16px; box-shadow: 0 1px 2px rgba(34,37,42,.06); }
+  .card .k { font-size: 12px; color: var(--sub); }
+  .card .goalrow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .card .goalrow b { font-family: var(--hand); font-weight: 700; font-size: 22px; color: var(--pen); line-height: 1.2; }
+  .card .goalrow span { font-size: 13px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .bar { height: 5px; background: #EDEFF1; border-radius: 3px; margin: 6px 0 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 40%; background: var(--pen); border-radius: 3px; }
+  .totals { display: flex; gap: 8px; }
+  .totals span { flex: 1; border-radius: 10px; padding: 6px 10px; font-size: 12px; color: var(--sub); }
+  .totals b { display: block; font-size: 16px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .totals .f { background: var(--tint-blue); } .totals .w { background: var(--tint-pink); }
+
+  /* pending: flat banner */
+  .pending { margin: 0 16px 6px; padding: 8px 10px 8px 12px; background: var(--note); border-radius: 12px; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .pending .txt { flex: 1; line-height: 1.3; }
+  .pending .txt small { display: block; font-size: 11.5px; color: #7A6A1E; }
+  .pill { border: 1.5px solid var(--ink); background: transparent; border-radius: 16px; padding: 4px 10px; font-size: 12.5px; }
+  .pill.ink { background: var(--ink); color: #fff; }
+
+  /* timeline */
+  .tl { position: relative; margin-top: 10px; }
+  .tl .hr { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
+  .tl .hr span { position: absolute; left: 10px; top: -8px; width: 22px; text-align: right; font-size: 11px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .tl .lane { position: absolute; left: 44px; right: 14px; top: 0; bottom: 0; }
+  .blk { position: absolute; padding-left: 8px; overflow: hidden; }
+  .blk .lb { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--hand); font-weight: 700; font-size: 16.5px; line-height: 1.1; margin-top: 4px; }
+  .blk.rec { border-left: 3px solid var(--c); color: var(--c); background: var(--wash); border-radius: 0 10px 10px 0; }
+  .blk.rec.foc .lb { color: var(--pen); }
+  .blk.goal { border-left: 2px dashed var(--pencil); color: var(--pencil); }
+  .blk::after { content: ""; position: absolute; left: -1px; bottom: 0; transform: translateX(-50%); border: 5px solid transparent; border-top: 7px solid var(--c); border-bottom: 0; }
+  .blk.goal::after { border-top-color: var(--pencil); }
+  .blk.live::after { display: none; }
+  .blk.foc { --c: var(--pen); --wash: var(--hl-blue); }
+  .blk.wst { --c: var(--red); --wash: var(--hl-pink); }
+  .blk.neu { --c: var(--soft); --wash: var(--hl-grey); }
+  .blk.neu .lb { color: #6F746E; }
+  .now { position: absolute; left: 38px; right: 8px; border-top: 1.5px solid var(--red); }
+  .now::before { content: ""; position: absolute; left: -4px; top: -4.5px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+
+  .timer { flex: none; margin: 0 12px 8px; height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px; background: #fff; border-radius: 23px; box-shadow: 0 4px 14px rgba(34,37,42,.12); font-size: 13.5px; }
+  .timer .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
+  .timer .what { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .timer .t { font-size: 17px; font-weight: 700; color: var(--pen); font-variant-numeric: tabular-nums; }
+  .timer button { border: 0; background: var(--ink); color: #fff; border-radius: 16px; padding: 6px 12px; font-size: 13px; }
+  .bnav { flex: none; display: flex; height: 58px; align-items: center; border-top: 1px solid var(--rule); background: var(--paper); }
+  .bnav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11.5px; color: var(--sub); text-decoration: none; }
+  .bnav a svg { width: 22px; height: 22px; }
+  .bnav a.on { color: var(--ink); font-weight: 600; }
+
+  /* week */
+  .wfocus { margin: 2px 16px 8px; padding: 10px 14px; background: var(--card); border-radius: 14px; box-shadow: 0 1px 2px rgba(34,37,42,.06); }
+  .wfocus .k { font-size: 12px; color: var(--sub); }
+  .wfocus b { display: block; font-family: var(--hand); font-weight: 700; font-size: 20px; color: var(--pen); line-height: 1.2; }
+  .filters { margin: 0 18px 6px; display: flex; gap: 14px; font-size: 13px; color: var(--sub); }
+  .filters .on { color: var(--ink); font-weight: 600; background: linear-gradient(transparent 58%, var(--hl-yellow) 58% 94%, transparent 94%); padding: 0 2px; }
+  .wk { margin: 0 10px; display: grid; grid-template-columns: 24px repeat(7, 1fr); }
+  .wk .dh { text-align: center; padding: 2px 0 6px; font-size: 11px; color: var(--sub); }
+  .wk .dh b { display: block; margin: 1px auto 0; width: 24px; height: 24px; line-height: 24px; font-size: 14px; color: var(--ink); }
+  .wk .dh.today b { background: var(--red); color: #fff; border-radius: 50%; }
+  .wk .col { position: relative; border-left: 1px solid var(--rule); }
+  .wk .hcol { position: relative; }
+  .wk .hcol span { position: absolute; right: 3px; transform: translateY(-7px); font-size: 10px; color: var(--sub); }
+  .wk .blk { padding: 0; left: 42% !important; width: 0 !important; overflow: visible; border-radius: 0; background: none; }
+  .wk .blk.rec::before { content: ""; position: absolute; left: -8px; top: 0; bottom: 0; width: 15px; background: var(--wash); border-radius: 6px; }
+  .wk .blk::after { border-width: 4px; border-top-width: 5px; }
+  .wk .blk.goal.split { left: 20% !important; } .wk .blk.rec.split { left: 66% !important; }
+  .wk .lbl { font-size: 11px; color: var(--sub); text-align: right; padding-right: 2px; align-self: center; }
+  .wk .tot { text-align: center; font-size: 12.5px; font-weight: 600; color: var(--pen); padding: 3px 0; font-variant-numeric: tabular-nums; }
+  .wk .tot.w { color: var(--red); }
+
+  /* sheets */
+  .scrim { position: absolute; inset: 0; background: rgba(34,37,42,.32); }
+  .sheet { position: absolute; left: 6px; right: 6px; bottom: 0; padding: 14px 18px 16px; border-radius: 22px 22px 0 0; background: #FBFBF9; box-shadow: 0 -8px 24px rgba(34,37,42,.16); }
+  .grab { width: 40px; height: 4px; border-radius: 2px; background: #D8DBD6; margin: 0 auto 12px; }
+  .when { font-size: 22px; font-weight: 700; letter-spacing: -.5px; }
+  .when small { font-size: 13px; font-weight: 400; color: var(--sub); margin-left: 6px; }
+  .ask { font-size: 13.5px; color: var(--sub); margin: 4px 0 8px; }
+  .cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .cat { border: 0; background: #fff; border-radius: 14px; padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12.5px; box-shadow: 0 1px 0 var(--rule); position: relative; }
+  .cat .e { font-size: 20px; line-height: 1.2; }
+  .cat .mono { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; background: var(--pen); }
+  .cat::before { content: ""; position: absolute; left: 8px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--k); }
+  .cat.f { --k: var(--pen); } .cat.w { --k: var(--red); } .cat.n { --k: var(--soft); }
+  .cat.on { box-shadow: inset 0 0 0 2px var(--pen); }
+  .cat.add { background: transparent; box-shadow: inset 0 0 0 1.5px var(--soft); color: var(--sub); }
+  .cat.add::before { display: none; }
+  .legend { display: flex; gap: 12px; font-size: 11.5px; color: var(--sub); margin: 6px 2px 0; }
+  .legend i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 4px; }
+  .tool { border: 0; background: #fff; border-radius: 16px; padding: 9px 10px; display: flex; gap: 8px; align-items: center; text-align: left; box-shadow: 0 1px 0 var(--rule); }
+  .tool svg { width: 28px; height: 28px; flex: none; }
+  .tool b { display: block; font-size: 14.5px; }
+  .tool small { display: block; font-size: 11.5px; color: var(--sub); }
+  .tool.on { box-shadow: inset 0 0 0 2px var(--ink); }
+  .remember { font-size: 12px; color: var(--sub); margin: 2px 2px 10px; }
+  .extras { display: flex; flex-wrap: wrap; gap: 6px; }
+  .extra { border: 1.5px dashed var(--soft); background: transparent; border-radius: 16px; padding: 5px 11px; font-size: 13px; color: var(--sub); }
+  .extra.set { border-style: solid; border-color: var(--ink); color: var(--ink); background: #fff; }
+  .extra.set .hand { font-size: 16px; color: var(--pen); }
+  .acts { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
+  .acts .ghost { border: 0; background: none; color: var(--sub); font-size: 14px; padding: 10px 6px; }
+  .acts .go { border: 0; background: var(--ink); color: #fff; padding: 12px 26px; font-size: 15px; font-weight: 600; border-radius: 24px; }
+
+  /* new category sheet */
+  .field { background: #fff; border-radius: 12px; padding: 10px 12px; font-size: 16px; box-shadow: inset 0 0 0 1.5px var(--ink); display: flex; justify-content: space-between; align-items: center; }
+  .field small { font-size: 11.5px; color: var(--sub); }
+  .lab { font-size: 12.5px; color: var(--sub); margin: 12px 0 6px; display: flex; justify-content: space-between; }
+  .seg3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .seg3 button { border: 0; background: #fff; border-radius: 12px; padding: 8px 0; font-size: 13.5px; box-shadow: 0 1px 0 var(--rule); }
+  .seg3 button.on { box-shadow: inset 0 0 0 2px var(--pen); font-weight: 600; }
+  .seg3 small { display: block; font-size: 10.5px; color: var(--sub); font-weight: 400; }
+  .suggest { display: flex; gap: 6px; align-items: center; }
+  .ic { width: 40px; height: 40px; border: 0; border-radius: 12px; background: #fff; font-size: 20px; box-shadow: 0 1px 0 var(--rule); display: grid; place-items: center; }
+  .ic.on { box-shadow: inset 0 0 0 2px var(--pen); }
+  .ic.mono span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; background: var(--pen); }
+  .ic.kbd { font-size: 12px; color: var(--sub); width: auto; padding: 0 10px; }
+  .igroups { display: flex; gap: 12px; font-size: 12px; color: var(--sub); margin: 10px 0 6px; }
+  .igroups .on { color: var(--ink); font-weight: 600; background: linear-gradient(transparent 58%, var(--hl-yellow) 58% 94%, transparent 94%); }
+  .igrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .igrid .ic { width: auto; height: 36px; font-size: 18px; }
+  .swatches { display: flex; gap: 8px; }
+  .swatches i { width: 26px; height: 26px; border-radius: 50%; display: block; }
+  .swatches i.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+  .preview { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--sub); margin-top: 12px; }
+  .preview .cat { width: 72px; }
+
+  /* ===== v3.1: 손글씨 제거 (Pretendard만) ===== */
+  .p3 { --hand: "Pretendard", system-ui, sans-serif; }
+  .p3 .hand { font-weight: 600; letter-spacing: -.2px; }
+  .p3 .blk .lb { font-size: 13px; font-weight: 600; margin-top: 5px; letter-spacing: -.2px; }
+  .p3 .card .goalrow b { font-size: 18px; letter-spacing: -.4px; }
+  .p3 .wfocus b { font-size: 16px; letter-spacing: -.3px; }
+  .p3 .extra.set .hand { font-size: 13px; }
+
+  /* ===== v3.1: Weekly — 라벨 블록 + 오늘 열 강조 ===== */
+  .p3 { --today: rgba(31,58,95,.07); --rec-foc: #DCE7F3; --rec-wst: #F9DDE4; --rec-neu: #ECEDEA; }
+  .p3.green { --pen: #2F5D46; --red: #C0533F; --today: rgba(47,93,70,.10); --rec-foc: #DDE8DE; --rec-wst: #F6DCD6; --rec-neu: #ECEDE8;
+              --hl-blue: rgba(120,180,140,.38); --tint-blue: #E4EFE6; --hl-yellow: rgba(160,205,170,.6); }
+  .wk2 { margin: 0 8px; display: grid; grid-template-columns: 26px repeat(7, 1fr); }
+  .wk2 .dh { text-align: center; font-size: 11px; color: var(--sub); padding: 4px 0 6px; }
+  .wk2 .dh b { display: block; margin: 2px auto 0; width: 26px; height: 26px; line-height: 26px; border-radius: 50%; font-size: 14px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .wk2 .dh.today { background: var(--today); border-radius: 10px 10px 0 0; color: var(--pen); font-weight: 700; }
+  .wk2 .dh.today b { background: var(--pen); color: #fff; }
+  .wk2 .hcol { position: relative; }
+  .wk2 .hcol span { position: absolute; right: 4px; transform: translateY(-6px); font-size: 10px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .wk2 .col { position: relative; border-left: 1px solid var(--rule); background-image: repeating-linear-gradient(to bottom, var(--rule) 0 1px, transparent 1px var(--two-h)); }
+  .wk2 .col:last-of-type { border-right: 1px solid var(--rule); }
+  .wk2 .col.today { background-color: var(--today); }
+  .wk2 .b { position: absolute; left: 3px; right: 3px; border-radius: 6px; font-size: 10.5px; font-weight: 600; padding: 3px 4px; overflow: hidden; line-height: 1.2; letter-spacing: -.3px; white-space: nowrap; }
+  .wk2 .b.rec.foc { background: var(--rec-foc); color: var(--pen); }
+  .wk2 .b.rec.wst { background: var(--rec-wst); color: var(--red); }
+  .wk2 .b.rec.neu { background: var(--rec-neu); color: transparent; }
+  .wk2 .b.goal { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--pen); color: var(--pen); }
+  .wk2 .col.today .b.goal { background: transparent; }
+  .wk2 .b.split.goal { right: 53%; } .wk2 .b.split.rec { left: 53%; }
+  .wk2 .b.live { background: var(--pen); color: transparent; }
+  .wk2 .lbl { font-size: 11px; color: var(--sub); text-align: right; padding-right: 3px; align-self: center; }
+  .wk2 .tot { text-align: center; font-size: 12px; font-weight: 600; color: var(--pen); padding: 4px 0; font-variant-numeric: tabular-nums; }
+  .wk2 .tot.w { color: var(--red); }
+  .wk2 .tot.today { background: var(--today); }
+
+  /* ===== v3.2: 속지(배경) 선택 ===== */
+  .p3.paper-dot { background-image: radial-gradient(#C9CDC6 1.1px, transparent 1.5px); background-size: 16px 16px; background-position: 8px 8px; }
+  .p3.paper-line { background-image: repeating-linear-gradient(to bottom, transparent 0 27px, #CDD6E2 27px 28px); background-position: 0 14px; }
+  .p3.paper-dot .bnav, .p3.paper-line .bnav { background: rgba(246,247,244,.95); }
+  .p3.paper-line .tl, .p3.paper-dot .tl { background: var(--paper); }
+  .p3.paper-dot .wk2 > .col, .p3.paper-dot .wk2 > .hcol { background-color: var(--paper); }
+  .p3.paper-dot .wk2 > .col.today { background-color: transparent; background-image: linear-gradient(var(--today), var(--today)), repeating-linear-gradient(to bottom, var(--rule) 0 1px, var(--paper) 1px var(--two-h)); }
+  .p3.paper-line .pending, .p3.paper-dot .pending { box-shadow: 0 1px 2px rgba(34,37,42,.05); }
+
+
+  /* ===== v3.3: 다크 모드 "밤 종이" (Q-17 제안, 2026-12-02) ===== */
+  .p3.dark {
+    --paper: #1C1D1B; --card: #262825; --rule: #3A3D39;
+    --ink: #E8E9E4; --sub: #9DA1A8; --pen: #8FB3E0; --pencil: #8E9399; --red: #FF6B7F; --soft: #7D817A;
+    --hl-blue: rgba(110, 160, 230, .28); --hl-pink: rgba(255, 110, 140, .26); --hl-yellow: rgba(255, 210, 80, .38); --hl-grey: rgba(169, 173, 166, .16);
+    --tint-blue: #23303F; --tint-pink: #3A2730; --note: #3A3422;
+    --today: rgba(143,179,224,.09); --rec-foc: #2A3A50; --rec-wst: #4A2A33; --rec-neu: #30322F;
+    --surface: #2C2E2B; --on-ink: #1C1D1B;
+  }
+  .p3.dark .phone, .phone.p3.dark { box-shadow: 0 0 0 9px #0E0F0E, 0 20px 40px rgba(0,0,0,.35); }
+  .p3.dark .card, .p3.dark .wfocus { box-shadow: none; }
+  .p3.dark .bar { background: #34372F; }
+  .p3.dark .pending .txt small { color: #CDB86A; }
+  .p3.dark .pill.ink, .p3.dark .timer button, .p3.dark .acts .go { color: var(--on-ink); }
+  .p3.dark .timer { background: var(--surface); box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  .p3.dark .blk.neu .lb { color: #A6AAA3; }
+  .p3.dark .scrim { background: rgba(0,0,0,.55); }
+  .p3.dark .sheet { background: #222421; box-shadow: 0 -8px 24px rgba(0,0,0,.5); }
+  .p3.dark .grab { background: #4A4D48; }
+  .p3.dark .cat, .p3.dark .tool, .p3.dark .extra.set, .p3.dark .field, .p3.dark .seg3 button, .p3.dark .ic { background: var(--surface); color: var(--ink); }
+  .p3.dark .cat .mono, .p3.dark .ic.mono span, .p3.dark .wk2 .dh.today b { color: var(--on-ink); }
+  .p3.dark .swatches i.on { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+  .p3.dark .tool svg[stroke="#1F3A5F"] { stroke: var(--pen); }
+  .p3.dark .tool svg[stroke="#1F3A5F"] path:first-child { fill: var(--pen); }
+  .p3.dark .tool svg[stroke="#80858A"] { stroke: var(--pencil); }
+  /* 설정 > 화면 */
+  .set-list { margin: 4px 16px; }
+  .set-list .grp { font-size: 12px; color: var(--sub); margin: 14px 4px 6px; }
+  .set-list .row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: var(--card); font-size: 14.5px; }
+  .set-list .row:first-of-type { border-radius: 14px 14px 0 0; } .set-list .row + .row { border-top: 1px solid var(--rule); }
+  .set-list .row.last { border-radius: 0 0 14px 14px; }
+  .set-list .row small { color: var(--sub); font-size: 13px; }
+  .theme3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 0; }
+  .theme3 button { border: 0; border-radius: 14px; padding: 10px 0 8px; font-size: 13px; background: var(--card); color: var(--ink); box-shadow: 0 1px 0 var(--rule); }
+  .theme3 button.on { box-shadow: inset 0 0 0 2px var(--pen); font-weight: 600; }
+  .theme3 .sw { display: block; width: 44px; height: 30px; margin: 0 auto 6px; border-radius: 8px; border: 1px solid var(--rule); }
+  .p3.dark .theme3 button, .p3.dark .set-list .row { background: var(--card); }
+
+
+  /* ===== v3.4: 피드백·입력칸 개선안 (2026-12-02 사용자 의견 "밋밋함") ===== */
+  .fbx { padding: 0 14px 12px; }
+  .fbx .lead { font-size: 12px; color: var(--sub); margin: 2px 4px 8px; }
+  .stat4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .stat4 span { border-radius: 12px; padding: 7px 8px; font-size: 10.5px; color: var(--sub); background: var(--card); }
+  .stat4 b { display: block; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 1px; }
+  .stat4 .f { background: var(--tint-blue); } .stat4 .f b { color: var(--pen); }
+  .stat4 .w { background: var(--tint-pink); } .stat4 .w b { color: var(--red); }
+  .goalcard { background: var(--card); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(34,37,42,.06); }
+  .goalcard .k { font-size: 11.5px; color: var(--sub); }
+  .goalcard .g { font-size: 17px; font-weight: 700; color: var(--pen); letter-spacing: -.4px; margin: 2px 0 6px; }
+  .goalcard .r { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .goalcard .r em { font-style: normal; color: var(--pen); font-weight: 600; }
+  .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .seg2 button { border: 0; border-radius: 12px; padding: 7px 0; font-size: 13px; background: var(--paper); color: var(--sub); }
+  .seg2 button.on.ok { background: var(--tint-blue); color: var(--pen); font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--pen); }
+  .seg2 button.on.no { background: var(--tint-pink); color: var(--red); font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--red); }
+  /* 줄 노트 입력칸 */
+  .lined { margin-top: 8px; }
+  .lined .lb { font-size: 12px; color: var(--sub); margin: 0 2px 2px; display: flex; gap: 6px; align-items: center; }
+  .lined .lb i { font-style: normal; }
+  .lined .area { min-height: 44px; padding: 3px 4px 4px; font-size: 14px; line-height: 22px; color: var(--ink);
+                 background-image: repeating-linear-gradient(to bottom, transparent 0 21px, var(--rule) 21px 22px); background-position: 0 3px;
+                 border-bottom: 1.5px solid var(--rule); }
+  .lined .area.ph { color: var(--soft); }
+  .lined .area.done { border-bottom-color: var(--pen); }
+  .lined .area.focus { border-bottom: 2px solid var(--pen); background-color: var(--tint-blue); border-radius: 8px 8px 0 0; }
+  .qcard { background: var(--card); border-radius: 16px; padding: 12px 14px 10px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(34,37,42,.06); }
+  .qhead { display: flex; align-items: center; gap: 8px; }
+  .qnum { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; background: var(--tint-blue); color: var(--pen); }
+  .qt { flex: 1; font-size: 14px; font-weight: 600; letter-spacing: -.3px; }
+  .qt small { display: block; font-size: 11.5px; font-weight: 400; color: var(--sub); margin-top: 1px; }
+  .stamps { display: flex; gap: 5px; }
+  .stamps b { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--sub); box-shadow: inset 0 0 0 1.5px var(--rule); }
+  .stamps b.o { background: var(--pen); color: #fff; box-shadow: none; }
+  .stamps b.t { background: var(--pencil); color: #fff; box-shadow: none; }
+  .stamps b.x { background: var(--red); color: #fff; box-shadow: none; }
+  .p3.dark .stamps b.o, .p3.dark .stamps b.t, .p3.dark .stamps b.x { color: #1C1D1B; }
+  /* Daily */
+  .daycard { background: var(--card); border-radius: 16px; padding: 10px 14px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(34,37,42,.06); }
+  .daycard .dhd { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+  .daycard .dhd .tag { font-size: 11px; font-weight: 600; color: var(--pen); background: var(--tint-blue); border-radius: 8px; padding: 1px 6px; }
+  .daycard .dots { margin-left: auto; display: flex; gap: 4px; }
+  .daycard .dots i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.2px var(--soft); }
+  .daycard .dots i.on { background: var(--pen); box-shadow: none; }
+  .daycard.fut { opacity: .45; }
+  .freememo { background: var(--note); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+  .freememo .lb { font-size: 12px; color: var(--sub); }
+  .freememo .area { font-size: 13.5px; line-height: 21px; min-height: 42px; background-image: repeating-linear-gradient(to bottom, transparent 0 20px, rgba(122,106,30,.18) 20px 21px); }
+  .p3.dark .freememo .area { background-image: repeating-linear-gradient(to bottom, transparent 0 20px, rgba(205,184,106,.18) 20px 21px); }
+  .p3.dark .goalcard, .p3.dark .qcard, .p3.dark .daycard { box-shadow: none; }
+  .p3.dark .seg2 button { background: #2C2E2B; }
+  .p3.dark .seg2 button.on.ok { background: var(--tint-blue); } .p3.dark .seg2 button.on.no { background: var(--tint-pink); }
+  /* 지금(비교용) */
+  .oldf { border: 1px solid #9AA0A6; border-radius: 4px; padding: 10px 12px; font-size: 14px; color: #6B7079; margin: 0 0 8px; }
+  .oldq { font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+  .oldm { display: flex; gap: 6px; } .oldm b { width: 40px; height: 32px; border: 1px solid #22252A; border-radius: 8px; display: grid; place-items: center; font-size: 13px; }
+
+  @media (max-width: 420px) { .phones { justify-content: center; } }
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>종이 잉크 v3</h1>
+  <p>v2(<a href="11-design-paper-ink-v2.html">11-design-paper-ink-v2.html</a>) 피드백 반영: ① 새 카테고리 아이콘 정하는 방법 ② 오늘 보기 정리 ③ 글꼴 가독성.</p>
+  <p><b>v3.1 (2026-11-30)</b>: 손글씨 없이 Pretendard만 사용, Weekly를 참고 이미지 방식(이름 들어간 둥근 블록 · 오늘 열 강조)으로 변경. 기본색 <b>남색</b> 확정.</p>
+  <p><b>v3.4 (2026-12-02)</b>: 피드백·입력칸 개선안(아래 "피드백·입력칸 개선안" 절) — 줄 노트 칸, 질문 카드 + O·△·X 도장, 요약 색 칸.</p>
+  <p><b>v3.3 (2026-12-02)</b>: 다크 모드 "밤 종이" 시안 추가(아래 다크 모드 절) — Q-17 검토용.</p>
+  <p><b>v3.2</b>: 속지(배경) 비교 — 민무늬 / 점 모눈 / 줄 노트. <b>기본값은 민무늬로 결정</b>, 점·줄은 나중에 설정 선택지(P2). 타임라인·Weekly 표 안은 시간 줄과 겹쳐 복잡해지지 않도록 속지 무늬를 넣지 않음.</p>
+
+  <h2>1. 글꼴 — 무엇을 바꿨나</h2>
+  <p>본문·숫자·버튼은 <b>Pretendard</b>(한국 앱에서 많이 쓰는, 작은 크기에서도 또렷한 글꼴)로 바꿨습니다. 손글씨는 <b>직접 적은 이름</b>(목표·블록 제목)에만 쓰고, 날짜·시각·합계·버튼에서는 뺐습니다. 손글씨 후보 3개를 같은 크기로 비교합니다.</p>
+  <div class="fonts">
+    <div class="fcard"><h3>개구 Bold</h3><div class="meta">굵고 글자 폭이 넓어 작은 크기에서도 잘 읽힘</div>
+      <div class="s1 f-gaegu">자소서 10개 제출</div><div class="s2 f-gaegu">팀플 기획미팅 · 영어 리스닝 · 유튜브</div><div class="s3">16~22px에서 사용</div></div>
+    <div class="fcard"><h3>감자꽃</h3><div class="meta">동글동글하고 귀여움, 손글씨 느낌은 약함</div>
+      <div class="s1 f-gamja">자소서 10개 제출</div><div class="s2 f-gamja">팀플 기획미팅 · 영어 리스닝 · 유튜브</div><div class="s3">귀여운 쪽을 원하면</div></div>
+    <div class="fcard"><h3>나눔펜 (v2)</h3><div class="meta">펜 느낌은 가장 강하지만 획이 가늘고 작음</div>
+      <div class="s1 f-pen">자소서 10개 제출</div><div class="s2 f-pen">팀플 기획미팅 · 영어 리스닝 · 유튜브</div><div class="s3">작은 라벨에서 읽기 어려움</div></div>
+    <div class="fcard pick"><h3>손글씨 없음 (Pretendard만) — 적용</h3><div class="meta">가독성 최우선. 종이 느낌은 형광펜·펜 화살표·색으로만</div>
+      <div class="s1" style="font-weight:700">자소서 10개 제출</div><div class="s2" style="font-weight:600">팀플 기획미팅 · 영어 리스닝 · 유튜브</div><div class="s3">가장 또렷하지만 다이어리 느낌은 약해짐</div></div>
+  </div>
+
+  <h2>2. 오늘 보기 — 덜어낸 것</h2>
+  <table class="t">
+    <tr><th>v2</th><th>v3</th></tr>
+    <tr><td>목표 카드(테이프) + 합계 줄 + 포스트잇 = 세 덩어리</td><td>목표·진행 막대·집중/낭비 합계를 <b>카드 하나</b>로</td></tr>
+    <tr><td>기울어진 포스트잇 + 그림자</td><td>평평한 노란 띠 한 줄 (확인할 목표가 있을 때만 표시)</td></tr>
+    <tr><td>점 모눈 바탕 + 줄 + 형광펜이 겹침</td><td>바탕은 민무늬 종이, 줄만 남김</td></tr>
+    <tr><td>날짜·시각·합계까지 손글씨</td><td>손글씨는 목표·블록 이름에만</td></tr>
+    <tr><td>동그라미 10개 진행 표시</td><td>얇은 진행 막대 + "4/10"</td></tr>
+  </table>
+
+  <h2>3. 새 카테고리 아이콘</h2>
+  <table class="t">
+    <tr><th>방법</th><th>설명</th></tr>
+    <tr><td>① 이름 보고 추천</td><td>이름을 입력하면 낱말 사전으로 어울리는 아이콘 4개를 먼저 보여줌 (예: "토익" → 📝 🔤 🎧 📚, "헬스" → 🏋️ 💪 🏃 🥗). 앱에 내장된 낱말 목록으로 동작, 인터넷 불필요</td></tr>
+    <tr><td>② 묶음별 아이콘판</td><td>공부·일 / 몸·건강 / 생활 / 취미 / 폰·쉼 5묶음, 묶음당 14개 정도</td></tr>
+    <tr><td>③ 직접 입력</td><td>"이모지 직접" 버튼 → 휴대폰 이모지 키보드에서 아무거나</td></tr>
+    <tr><td>④ 고르지 않으면</td><td>이름 첫 글자를 카테고리 색 동그라미에 넣어 자동 표시 (예: <b>토</b>). 나중에 언제든 변경</td></tr>
+    <tr><td>색</td><td>종류(집중/낭비/일반) 안에서 고르는 색 6개 — 집중은 파랑 계열, 낭비는 빨강·분홍 계열, 일반은 회색·초록 계열이라 색만 봐도 종류가 구분됨</td></tr>
+  </table>
+
+  <h2>화면</h2>
+  <div class="phones">
+    <figure><div class="phone p3" id="v3-today"></div><figcaption><b>속지: 민무늬 (오늘 보기)</b> — 카드 하나 + 확인 띠 + 타임라인. 장식은 형광펜 바탕과 펜 화살표만.</figcaption></figure>
+    <figure><div class="phone p3" id="v3-week"></div><figcaption><b>Weekly (남색)</b> — 보내주신 이미지 방식: 이름이 들어간 둥근 블록, 기록 = 옅은 색 채움, 목표 = 테두리, 오늘 열 전체를 옅게 강조, 2시간 간격 눈금.</figcaption></figure>
+    <figure><div class="phone p3 paper-dot" id="v3-today-dot"></div><figcaption><b>속지: 점 모눈</b> — 카드·타임라인 바깥 여백에 옅은 점. 타임라인 안은 시간 줄만.</figcaption></figure>
+    <figure><div class="phone p3 paper-line" id="v3-today-line"></div><figcaption><b>속지: 줄 노트</b> — 공책 줄. 타임라인 시간 줄과 겹치지 않게 타임라인 안은 민무늬.</figcaption></figure>
+    <figure><div class="phone p3 paper-dot" id="v3-week-dot"></div><figcaption><b>Weekly + 점 모눈</b> — 표 바깥만 점, 표 안은 시간 눈금만.</figcaption></figure>
+    <figure><div class="phone p3" id="v3-sheet"></div><figcaption><b>입력 시트</b> — v2 구조 유지, 글꼴만 교체. 마지막 칸 "토익"은 아이콘 없이 만든 카테고리(첫 글자 자동).</figcaption></figure>
+    <figure><div class="phone p3" id="v3-newcat"></div><figcaption><b>새 카테고리</b> — 이름 → 종류 → 아이콘(추천·묶음·직접) → 색. 아래 미리보기로 스티커 모양 확인.</figcaption></figure>
+  </div>
+
+  <h2>다크 모드 — "밤 종이" (v3.3 제안, Q-17)</h2>
+  <p>밝은 종이 잉크와 같은 화면을 어둡게 옮긴 시안입니다. 순수한 검정 대신 <b>따뜻한 먹색 종이</b>(#1C1D1B)를 바탕으로, 남색 펜은 어두운 바탕에서 안 보이므로 <b>밝힌 남색</b>(#8FB3E0)으로 바꿨습니다. 형광펜 바탕은 옅게(투명도 .28), 낭비 빨강은 조금 밝게(#FF6B7F). 목표 = 연필 점선 · 기록 = 펜 실선 + 형광펜 바탕 규칙은 그대로입니다.</p>
+  <table class="t">
+    <tr><th>토큰</th><th>밝게(확정)</th><th>어둡게(제안)</th><th>역할</th></tr>
+    <tr><td>paper</td><td>#F6F7F4</td><td>#1C1D1B</td><td>배경</td></tr>
+    <tr><td>card</td><td>#FFFFFF</td><td>#262825</td><td>카드·시트 안 버튼(#2C2E2B)</td></tr>
+    <tr><td>ink / sub</td><td>#22252A / #6B7079</td><td>#E8E9E4 / #9DA1A8</td><td>글자 (주 버튼은 밝은 바탕 + 어두운 글자로 뒤집힘)</td></tr>
+    <tr><td>rule</td><td>#E3E5E0</td><td>#3A3D39</td><td>선</td></tr>
+    <tr><td>pen</td><td>#1F3A5F</td><td>#8FB3E0</td><td>집중·선택·진행</td></tr>
+    <tr><td>red</td><td>#C8102E</td><td>#FF6B7F</td><td>낭비·지금 선</td></tr>
+    <tr><td>형광펜</td><td>.42</td><td>.28</td><td>기록 바탕</td></tr>
+  </table>
+  <div class="phones">
+    <figure><div class="phone p3 dark" id="v3d-today"></div><figcaption><b>오늘 보기 (다크)</b> — 카드는 그림자 대신 한 단계 밝은 면으로 구분. 확인 띠는 어두운 노랑.</figcaption></figure>
+    <figure><div class="phone p3 dark" id="v3d-week"></div><figcaption><b>Weekly (다크)</b> — 기록 = 어두운 색 채움 + 밝은 글자, 목표 = 밝은 남색 테두리, 오늘 열은 옅은 남색.</figcaption></figure>
+    <figure><div class="phone p3 dark" id="v3d-sheet"></div><figcaption><b>입력 시트 (다크)</b> — 시트는 바탕보다 조금 밝게, [목표로 적기]는 밝은 버튼 + 어두운 글자.</figcaption></figure>
+    <figure><div class="phone p3 dark" id="v3d-newcat"></div><figcaption><b>새 카테고리 (다크)</b> — 색 고르기 칸의 카테고리 색은 기록과 같이 그대로(어두운 바탕에서도 구분되는지 실기기 확인).</figcaption></figure>
+    <figure><div class="phone p3" id="v3-theme"></div><figcaption><b>설정 &gt; 화면 (밝게)</b> — [시스템 따라 / 밝게 / 어둡게], 기본 = 시스템 따라.</figcaption></figure>
+    <figure><div class="phone p3 dark" id="v3d-theme"></div><figcaption><b>설정 &gt; 화면 (다크)</b> — 같은 화면을 어둡게. 홈 화면 위젯은 우선 밝은 그림 그대로(Q-17).</figcaption></figure>
+  </div>
+
+  <h2>피드백·입력칸 개선안 (v3.4 제안)</h2>
+  <p>의견: "인풋박스·텍스트 박스와 전체 화면이 밋밋함, 특히 피드백 화면". 지금은 회색 테두리 칸이 같은 모양으로 계속 이어져 공책보다 서식(폼)처럼 보입니다. 다이어리 지면을 살려 다음처럼 바꿉니다.</p>
+  <ul>
+    <li><b>입력칸 = 줄 노트</b>: 테두리 상자 대신 질문(작은 글씨)을 칸 위에 두고, 적는 자리는 옅은 공책 줄. 쓴 칸은 밑줄이 펜 색, 쓰는 중인 칸은 옅은 남색 바탕. 예시 글자는 흐리게.</li>
+    <li><b>질문마다 카드</b>: Q1~Q3를 각각 카드로 묶고 번호 동그라미 + 질문 + 오른쪽에 O·△·X <b>도장</b>(고르면 O 남색 · △ 연필색 · X 빨강으로 채움).</li>
+    <li><b>머리 요약</b>: 이번 주 숫자는 색 칸(집중 파랑 · 낭비 분홍), 목표는 진행 막대와 함께, 달성/미달성은 자동으로 골라진 두 칸 버튼(달성 = 남색, 미달성 = 빨강).</li>
+    <li><b>Daily</b>: 날 카드에 세 칸 작성 여부 점(●●○), 오늘 꼬리표, 질문마다 아이콘(👀 보고 느낀 것 · ✅ 적용할 것 · 🙏 감사한 일), 주간 자유 메모는 노란 메모지.</li>
+    <li>같은 규칙을 Time tracker · Monthly feedback · Monthly focus의 글 칸에도 적용합니다. 다크 모드에서도 같은 모양.</li>
+  </ul>
+  <div class="phones">
+    <figure><div class="phone p3" id="v34-old"></div><figcaption><b>지금</b> — Weekly feedback. 같은 회색 테두리 칸이 이어짐.</figcaption></figure>
+    <figure><div class="phone p3" id="v34-wfb"></div><figcaption><b>개선안: Weekly feedback</b> — 요약 색 칸, 목표 카드(진행 막대 · 미달성 자동 선택), 질문 카드 + O·△·X 도장, 줄 노트 칸.</figcaption></figure>
+    <figure><div class="phone p3" id="v34-daily"></div><figcaption><b>개선안: Daily feedback</b> — 노란 메모지(주간 자유 메모), 날 카드 + 작성 점, 아이콘 달린 줄 노트 칸(쓰는 중 = 옅은 남색).</figcaption></figure>
+    <figure><div class="phone p3 dark" id="v34-wfb-d"></div><figcaption><b>개선안: Weekly feedback (다크)</b></figcaption></figure>
+    <figure><div class="phone p3 dark" id="v34-daily-d"></div><figcaption><b>개선안: Daily feedback (다크)</b></figcaption></figure>
+  </div>
+</div>
+
+<script>
+(function () {
+  var NOW = 13 + 40 / 60;
+  var today = [
+    { s: 4, e: 7, t: '수면', k: 'rec', c: 'neu' },
+    { s: 7, e: 8, t: '영어 단어', k: 'goal', c: 'foc' },
+    { s: 8, e: 9, t: '이동', k: 'rec', c: 'neu' },
+    { s: 9, e: 11, t: '○○수업', k: 'rec', c: 'foc' },
+    { s: 11, e: 12.5, t: '팀플 기획미팅', k: 'rec', c: 'foc' },
+    { s: 12.5, e: 13, t: '유튜브', k: 'rec', c: 'wst' },
+    { s: 13, e: NOW, t: '자소서', k: 'rec', c: 'foc', live: true },
+    { s: 13, e: 16, t: '자소서 신규 문항', k: 'goal', c: 'foc' },
+    { s: 20, e: 21, t: '영어 리스닝', k: 'goal', c: 'foc' }
+  ];
+  var week = [
+    [{ s: 4, e: 10, k: 'rec', c: 'neu' }, { s: 11, e: 15, k: 'rec', c: 'foc' }, { s: 15, e: 17, k: 'rec', c: 'wst' }, { s: 19, e: 21, k: 'rec', c: 'foc' }, { s: 23, e: 26, k: 'rec', c: 'wst' }],
+    [{ s: 4, e: 7.5, k: 'rec', c: 'neu' }, { s: 9, e: 12, k: 'goal', c: 'foc' }, { s: 9, e: 12, k: 'rec', c: 'foc' }, { s: 13, e: 16, k: 'rec', c: 'foc' }, { s: 20, e: 21, k: 'goal', c: 'foc' }, { s: 20, e: 21, k: 'rec', c: 'foc' }, { s: 22, e: 23, k: 'rec', c: 'wst' }, { s: 24, e: 28, k: 'rec', c: 'neu' }],
+    today,
+    [{ s: 7, e: 8, k: 'goal', c: 'foc' }, { s: 9, e: 12, k: 'goal', c: 'foc' }, { s: 14, e: 17, k: 'goal', c: 'foc' }, { s: 20, e: 21, k: 'goal', c: 'foc' }],
+    [{ s: 7, e: 8, k: 'goal', c: 'foc' }, { s: 13, e: 16, k: 'goal', c: 'foc' }],
+    [{ s: 7, e: 8, k: 'goal', c: 'foc' }, { s: 10, e: 12, k: 'goal', c: 'foc' }],
+    []
+  ];
+  var DAYS = [['일', '29'], ['월', '30'], ['화', '1'], ['수', '2'], ['목', '3'], ['금', '4'], ['토', '5']];
+  var TOT = [['6h', '5h'], ['7h', '1h'], ['3h', '30m'], ['', ''], ['', ''], ['', ''], ['', '']];
+
+  function pad(h) { h = Math.floor(h) % 24; return (h < 10 ? '0' : '') + h; }
+  function sides(list) { list.forEach(function (b) { b.split = list.some(function (o) { return o !== b && o.k !== b.k && o.s < b.e && b.s < o.e; }); }); }
+  function timeline(list, from, to, rowH) {
+    sides(list);
+    var h = '<div class="tl" style="height:' + ((to - from) * rowH) + 'px">';
+    for (var i = from; i < to; i++) h += '<div class="hr" style="top:' + ((i - from) * rowH) + 'px;height:' + rowH + 'px"><span>' + pad(i) + '</span></div>';
+    h += '<div class="lane">';
+    list.forEach(function (b) {
+      var s = Math.max(b.s, from), e = Math.min(b.e, to); if (e <= s) return;
+      var left = 0, width = 100;
+      if (b.split) { if (b.k === 'goal') width = 47; else { left = 53; width = 47; } }
+      h += '<div class="blk ' + b.k + ' ' + b.c + (b.live ? ' live' : '') + '" style="top:' + ((s - from) * rowH) + 'px;height:' + ((e - s) * rowH) + 'px;left:' + left + '%;width:' + width + '%"><span class="lb">' + b.t + '</span></div>';
+    });
+    h += '</div><div class="now" style="top:' + ((NOW - from) * rowH) + 'px"></div>';
+    return h + '</div>';
+  }
+  function weekGrid(rowH) {
+    var from = 4, to = 28, H = (to - from) * rowH;
+    var h = '<div class="wk"><div></div>';
+    DAYS.forEach(function (d, i) { h += '<div class="dh' + (i === 2 ? ' today' : '') + '">' + d[0] + '<b>' + d[1] + '</b></div>'; });
+    h += '<div class="hcol" style="height:' + H + 'px">';
+    [4, 8, 12, 16, 20, 24].forEach(function (x) { h += '<span style="top:' + ((x - from) * rowH) + 'px">' + pad(x) + '</span>'; });
+    h += '</div>';
+    week.forEach(function (list) {
+      sides(list);
+      h += '<div class="col" style="height:' + H + 'px">';
+      list.forEach(function (b) { h += '<div class="blk ' + b.k + ' ' + b.c + (b.split ? ' split' : '') + (b.live ? ' live' : '') + '" style="top:' + ((b.s - from) * rowH) + 'px;height:' + ((Math.min(b.e, to) - b.s) * rowH) + 'px"></div>'; });
+      h += '</div>';
+    });
+    h += '<div class="lbl">집중</div>'; TOT.forEach(function (t) { h += '<div class="tot">' + t[0] + '</div>'; });
+    h += '<div class="lbl">낭비</div>'; TOT.forEach(function (t) { h += '<div class="tot w">' + t[1] + '</div>'; });
+    return h + '</div>';
+  }
+
+  var IC = {
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 19V11M10 19V6M15 19v-5M20 19V9"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6"/></svg>',
+    pencil: '<svg viewBox="0 0 32 32" fill="none" stroke="#80858A" stroke-width="1.6" stroke-linejoin="round"><path d="M8 24l2-6L21 7l4 4-11 11z" fill="#F3E7B3"/><path d="M8 24l2-6 4 4z" fill="#E9D3A8"/><path d="M21 7l4 4"/></svg>',
+    pen: '<svg viewBox="0 0 32 32" fill="none" stroke="#1F3A5F" stroke-width="1.6" stroke-linejoin="round"><path d="M8 24l1.5-5L22 6.5l3.5 3.5L13 22.5z" fill="#1F3A5F" fill-opacity=".85"/><path d="M8 24l1.5-5 3.5 3.5z" fill="#fff"/></svg>'
+  };
+  var STATUS = '<div class="status"><span>13:40</span><span>5G ▮▮▮ 82%</span></div>';
+  function tabs(on) { return '<nav class="tabs" aria-label="주간 페이지">' + ['오늘', 'Weekly', 'Daily', 'Tracker', 'Feedback'].map(function (n, i) { return '<a href="#" class="' + (i === on ? 'on' : '') + '"><span>' + n + '</span></a>'; }).join('') + '</nav>'; }
+  var BNAV = '<nav class="bnav" aria-label="하단 메뉴"><a href="#" class="on">' + IC.book + '다이어리</a><a href="#">' + IC.chart + '통계</a><a href="#">' + IC.gear + '설정</a></nav>';
+  var TIMER = '<div class="timer"><span class="rec-dot" aria-hidden="true"></span><span class="what">📚 자소서 쓰는 중</span><span class="t">40:12</span><button>멈추기</button></div>';
+
+  function todayScreen() {
+    return '<div class="screen">' + STATUS +
+      '<header class="top"><div><div class="d">12월 1일 화요일</div><div class="w">12월 1주차</div></div><button class="iconbtn" aria-label="이 페이지 알림">' + IC.bell + '</button></header>' +
+      tabs(0) +
+      '<div class="scroll">' +
+        '<section class="card"><div class="k">이번 달 집중 목표</div><div class="goalrow"><b>자소서 10개 제출</b><span>4/10</span></div><div class="bar"><i></i></div>' +
+        '<div class="totals"><span class="f">오늘 집중<b>3시간 10분</b></span><span class="w">오늘 낭비<b>30분</b></span></div></section>' +
+        '<section class="pending"><div class="txt"><small>확인 안 한 목표</small>07–08 영어 단어</div><button class="pill ink">했어요</button><button class="pill">못 했어요</button></section>' +
+        timeline(today.slice(), 6, 18, 30) +
+      '</div>' + TIMER + BNAV + '</div>';
+  }
+  function weekScreen() {
+    return '<div class="screen">' + STATUS +
+      '<header class="top"><div><div class="d">12월 1주차</div><div class="w">11월 29일 – 12월 5일</div></div><button class="iconbtn" aria-label="이 페이지 알림">' + IC.bell + '</button></header>' +
+      tabs(1) +
+      '<div class="scroll"><section class="wfocus"><span class="k">이번 주 집중</span><b>A사·B사 자소서 완성</b></section>' +
+      '<div class="filters"><span class="on">전체</span><span>목표만</span><span>기록만</span></div>' + weekGrid(13) + '</div>' + BNAV + '</div>';
+  }
+  function bgDay() {
+    return '<div class="screen" aria-hidden="true">' + STATUS + '<header class="top"><div><div class="d">12월 1일 화요일</div></div></header>' + tabs(0) +
+      '<div class="scroll">' + timeline(today.slice(), 8, 18, 30) + '</div></div><div class="scrim"></div>';
+  }
+  function sheetScreen() {
+    var cats = [['f on', '📚', '공부'], ['f', '💼', '업무'], ['f', '📖', '독서'], ['f', 'mono:토', '토익'],
+                ['w', '📱', 'SNS'], ['w', '▶️', '유튜브'], ['n', '🍚', '식사'], ['n', '🚌', '이동']]
+      .map(function (c) {
+        var icon = c[1].indexOf('mono:') === 0 ? '<span class="mono" aria-hidden="true">' + c[1].slice(5) + '</span>' : '<span class="e" aria-hidden="true">' + c[1] + '</span>';
+        return '<button class="cat ' + c[0] + '">' + icon + '<span>' + c[2] + '</span></button>'; }).join('');
+    return bgDay() +
+      '<div class="sheet" role="dialog" aria-label="시간 적기"><div class="grab"></div>' +
+        '<div class="when">13:00 – 16:00<small>3시간</small></div>' +
+        '<div class="ask">무엇을 할까요?</div><div class="cats">' + cats + '</div>' +
+        '<div class="legend"><span><i style="background:var(--pen)"></i>집중</span><span><i style="background:var(--red)"></i>낭비</span><span><i style="background:var(--soft)"></i>일반</span><span style="margin-left:auto;color:var(--ink)">+ 새 카테고리</span></div>' +
+        '<div class="tools" role="group" aria-label="목표 또는 기록">' +
+          '<button class="tool on" aria-pressed="true">' + IC.pencil + '<span><b>목표</b><small>미리 계획해요</small></span></button>' +
+          '<button class="tool" aria-pressed="false">' + IC.pen + '<span><b>기록</b><small>한 일을 적어요</small></span></button></div>' +
+        '<div class="remember">지난번처럼 목표로 시작했어요</div>' +
+        '<div class="extras"><button class="extra set">✎ <span class="hand">자소서 신규 문항</span></button><button class="extra">↻ 반복하기</button><button class="extra set">⏰ 시작·끝날 때 알림</button></div>' +
+        '<div class="acts"><button class="ghost">닫기</button><button class="go">목표로 적기</button></div>' +
+      '</div>';
+  }
+  function newCatScreen() {
+    var icons = ['📝', '🔤', '🎧', '📚', '✏️', '💻', '📊', '🧮', '🗂️', '🎓', '📐', '🧪', '📎', '🗣️'];
+    return bgDay() +
+      '<div class="sheet" role="dialog" aria-label="새 카테고리"><div class="grab"></div>' +
+        '<div class="when">새 카테고리</div>' +
+        '<div class="lab"><span>이름</span></div>' +
+        '<div class="field"><span>토익</span><small>2 / 10</small></div>' +
+        '<div class="lab"><span>종류</span><span>목표는 집중에서만 쓸 수 있어요</span></div>' +
+        '<div class="seg3"><button class="on">집중<small>목표·기록</small></button><button>낭비<small>기록만</small></button><button>일반<small>기록만</small></button></div>' +
+        '<div class="lab"><span>아이콘</span><span>"토익"에 어울리는 것</span></div>' +
+        '<div class="suggest"><button class="ic on">📝</button><button class="ic">🔤</button><button class="ic">🎧</button><button class="ic">📚</button><button class="ic mono" aria-label="첫 글자"><span>토</span></button><button class="ic kbd">이모지 직접</button></div>' +
+        '<div class="igroups"><span class="on">공부·일</span><span>몸·건강</span><span>생활</span><span>취미</span><span>폰·쉼</span></div>' +
+        '<div class="igrid">' + icons.map(function (e) { return '<button class="ic">' + e + '</button>'; }).join('') + '</div>' +
+        '<div class="lab"><span>색</span><span>집중은 파랑 계열</span></div>' +
+        '<div class="swatches"><i class="on" style="background:#1F3A5F"></i><i style="background:#2F6FD1"></i><i style="background:#4A9BE0"></i><i style="background:#2C8C99"></i><i style="background:#5560C9"></i><i style="background:#7C9CC4"></i></div>' +
+        '<div class="preview">미리보기 <span class="cat f" style="pointer-events:none"><span class="e">📝</span><span>토익</span></span></div>' +
+        '<div class="acts"><button class="ghost">닫기</button><button class="go">만들기</button></div>' +
+      '</div>';
+  }
+  // ---------- v3.1 Weekly: 라벨 블록 ----------
+  var week2 = [
+    [{ s: 4, e: 10, t: '수면', k: 'rec', c: 'neu' }, { s: 11, e: 15, t: '공부', k: 'rec', c: 'foc' }, { s: 15, e: 17, t: '유튜브', k: 'rec', c: 'wst' }, { s: 19, e: 21, t: '공부', k: 'rec', c: 'foc' }, { s: 23, e: 26, t: '영상', k: 'rec', c: 'wst' }],
+    [{ s: 4, e: 7.5, t: '수면', k: 'rec', c: 'neu' }, { s: 9, e: 12, t: '수업', k: 'rec', c: 'foc' }, { s: 13, e: 16, t: '공부', k: 'rec', c: 'foc' }, { s: 20, e: 21, t: '영어', k: 'goal', c: 'foc' }, { s: 20, e: 21, t: '영어', k: 'rec', c: 'foc' }, { s: 22, e: 23, t: 'SNS', k: 'rec', c: 'wst' }, { s: 24, e: 28, t: '수면', k: 'rec', c: 'neu' }],
+    [{ s: 4, e: 7, t: '수면', k: 'rec', c: 'neu' }, { s: 7, e: 8, t: '영어', k: 'goal', c: 'foc' }, { s: 9, e: 11, t: '수업', k: 'rec', c: 'foc' }, { s: 11, e: 12.5, t: '팀플', k: 'rec', c: 'foc' }, { s: 12.5, e: 13, t: '', k: 'rec', c: 'wst' }, { s: 13, e: 13.67, t: '', k: 'rec', c: 'foc', live: true }, { s: 13, e: 16, t: '자소서', k: 'goal', c: 'foc' }, { s: 20, e: 21, t: '영어', k: 'goal', c: 'foc' }],
+    [{ s: 7, e: 8, t: '영어', k: 'goal', c: 'foc' }, { s: 9, e: 12, t: '수업', k: 'goal', c: 'foc' }, { s: 14, e: 17, t: '자소서', k: 'goal', c: 'foc' }, { s: 20, e: 21, t: '영어', k: 'goal', c: 'foc' }],
+    [{ s: 7, e: 8, t: '영어', k: 'goal', c: 'foc' }, { s: 13, e: 16, t: '공부', k: 'goal', c: 'foc' }],
+    [{ s: 7, e: 8, t: '영어', k: 'goal', c: 'foc' }, { s: 10, e: 12, t: '독서', k: 'goal', c: 'foc' }, { s: 15, e: 17, t: '공부', k: 'goal', c: 'foc' }],
+    []
+  ];
+  var TOT2 = [['6h', '5h'], ['7h', '1h'], ['3h10', '30m'], ['–', '–'], ['–', '–'], ['–', '–'], ['–', '–']];
+  function weekGrid2(rowH) {
+    var from = 4, to = 28, H = (to - from) * rowH;
+    var h = '<div class="wk2" style="--two-h:' + (rowH * 2) + 'px"><div></div>';
+    DAYS.forEach(function (d, i) { h += '<div class="dh' + (i === 2 ? ' today' : '') + '">' + d[0] + '<b>' + d[1] + '</b></div>'; });
+    h += '<div class="hcol" style="height:' + H + 'px">';
+    for (var x = 4; x <= 28; x += 2) h += '<span style="top:' + ((x - from) * rowH) + 'px">' + pad(x) + '</span>';
+    h += '</div>';
+    week2.forEach(function (list, i) {
+      sides(list);
+      h += '<div class="col' + (i === 2 ? ' today' : '') + '" style="height:' + H + 'px">';
+      list.forEach(function (b) {
+        var ht = (Math.min(b.e, to) - b.s) * rowH;
+        h += '<div class="b ' + b.k + ' ' + b.c + (b.split ? ' split' : '') + (b.live ? ' live' : '') + '" style="top:' + ((b.s - from) * rowH + 1) + 'px;height:' + (ht - 2) + 'px">' + (ht >= 22 && !b.split ? b.t : '') + '</div>';
+      });
+      h += '</div>';
+    });
+    h += '<div class="lbl">집중</div>'; TOT2.forEach(function (t, i) { h += '<div class="tot' + (i === 2 ? ' today' : '') + '">' + t[0] + '</div>'; });
+    h += '<div class="lbl">낭비</div>'; TOT2.forEach(function (t, i) { h += '<div class="tot w' + (i === 2 ? ' today' : '') + '">' + t[1] + '</div>'; });
+    return h + '</div>';
+  }
+  function weekScreen2() {
+    return '<div class="screen">' + STATUS +
+      '<header class="top"><div><div class="d">12월 1주차</div><div class="w">11월 29일 – 12월 5일</div></div><button class="iconbtn" aria-label="이 페이지 알림">' + IC.bell + '</button></header>' +
+      tabs(1) +
+      '<div class="scroll"><section class="wfocus"><span class="k">이번 주 집중</span><b>A사·B사 자소서 완성</b></section>' +
+      weekGrid2(14.5) + '</div>' + BNAV + '</div>';
+  }
+
+  document.getElementById('v3-today').innerHTML = todayScreen();
+  document.getElementById('v3-week').innerHTML = weekScreen2();
+  document.getElementById('v3-today-dot').innerHTML = todayScreen();
+  document.getElementById('v3-today-line').innerHTML = todayScreen();
+  document.getElementById('v3-week-dot').innerHTML = weekScreen2();
+  document.getElementById('v3-sheet').innerHTML = sheetScreen();
+  document.getElementById('v3-newcat').innerHTML = newCatScreen();
+  // ---------- v3.3 다크 모드 ----------
+  function themeScreen() {
+    return '<div class="screen">' + STATUS +
+      '<header class="top"><div><div class="d">설정</div></div></header>' +
+      '<div class="scroll"><div class="set-list">' +
+        '<div class="grp">화면</div>' +
+        '<div class="theme3" role="radiogroup" aria-label="화면 모드">' +
+          '<button class="on" aria-pressed="true"><span class="sw" style="background:linear-gradient(135deg,#F6F7F4 50%,#1C1D1B 50%)"></span>시스템 따라</button>' +
+          '<button aria-pressed="false"><span class="sw" style="background:#F6F7F4"></span>밝게</button>' +
+          '<button aria-pressed="false"><span class="sw" style="background:#1C1D1B"></span>어둡게</button>' +
+        '</div>' +
+        '<div class="grp">다이어리</div>' +
+        '<div class="row"><span>하루 시작 시각</span><small>04:00 ›</small></div>' +
+        '<div class="row"><span>주 시작 요일</span><small>일요일 ›</small></div>' +
+        '<div class="row last"><span>기록 단위</span><small>1시간 ›</small></div>' +
+        '<div class="grp">관리</div>' +
+        '<div class="row"><span>카테고리 관리</span><small>›</small></div>' +
+        '<div class="row last"><span>알림</span><small>›</small></div>' +
+      '</div></div>' + BNAV.replace('class="on"', '').replace('<a href="#">' + IC.gear, '<a href="#" class="on">' + IC.gear) + '</div>';
+  }
+  document.getElementById('v3d-today').innerHTML = todayScreen();
+  document.getElementById('v3d-week').innerHTML = weekScreen2();
+  document.getElementById('v3d-sheet').innerHTML = sheetScreen();
+  document.getElementById('v3d-newcat').innerHTML = newCatScreen();
+  document.getElementById('v3-theme').innerHTML = themeScreen();
+  document.getElementById('v3d-theme').innerHTML = themeScreen();
+  // ---------- v3.4 피드백·입력칸 ----------
+  function lined(label, text, cls, icon) {
+    return '<div class="lined"><div class="lb">' + (icon ? '<i aria-hidden="true">' + icon + '</i>' : '') + label + '</div><div class="area ' + (cls || '') + '">' + text + '</div></div>';
+  }
+  function q(num, title, sub, mark, a, b) {
+    var st = ['O', '△', 'X'].map(function (m, i) { var c = ['o', 't', 'x'][i]; return '<b class="' + (mark === c ? c : '') + '">' + m + '</b>'; }).join('');
+    return '<section class="qcard"><div class="qhead"><span class="qnum">Q' + num + '</span><div class="qt">' + title + '<small>' + sub + '</small></div><div class="stamps" role="radiogroup">' + st + '</div></div>' + a + b + '</section>';
+  }
+  function wfbScreen() {
+    return '<div class="screen">' + STATUS +
+      '<header class="top"><div><div class="d">12월 1주차</div><div class="w">11월 29일 – 12월 5일</div></div><button class="iconbtn" aria-label="이 페이지 알림">' + IC.bell + '</button></header>' + tabs(4) +
+      '<div class="scroll"><div class="fbx"><div class="lead">작심 한달을 위해 한 주를 피드백하여 개선하세요.</div>' +
+      '<div class="stat4"><span class="f">집중<b>21h</b></span><span class="w">낭비<b>6h</b></span><span>시간 달성률<b>84%</b></span><span>낭비율<b>120%</b></span></div>' +
+      '<section class="goalcard"><div class="k">이번 주 목표</div><div class="g">A사·B사 자소서 완성</div><div class="r"><span>1 / 2건</span><em>목표 달성률 50%</em></div><div class="bar" style="margin:6px 0 0"><i style="width:50%"></i></div>' +
+      '<div class="seg2"><button class="ok">달성</button><button class="on no">미달성</button></div>' +
+      lined('왜 못 했나요?', 'B사 문항이 늦게 공개돼 시간이 모자랐다', 'done') + lined('목표를 채울 액션은?', '예: 공고 뜨면 그날 초안 쓰기', 'ph') + '</section>' +
+      q(1, '시간 계획 점검', '계획한 시간을 썼나요?', 'o', lined('계획 시간이 적절했나요?', '오전 2시간은 잘 지켰다', 'done'), lined('다음 주에는?', '', 'focus')) +
+      q(2, '집중 환경 점검', '확보한 시간에 집중했나요?', 't', lined('집중 환경을 만들었나요?', '예: 폰은 다른 방에', 'ph'), '') +
+      '</div></div>' + BNAV + '</div>';
+  }
+  function oldScreen() {
+    return '<div class="screen">' + STATUS +
+      '<header class="top"><div><div class="d">12월 1주차</div><div class="w">11월 29일 – 12월 5일</div></div></header>' + tabs(4) +
+      '<div class="scroll" style="padding:0 16px"><div style="font-size:12px;color:var(--sub);margin-bottom:8px">작심 한달을 위해 한 주를 피드백하여 개선하세요.</div>' +
+      '<div class="oldq">이번 주 결과</div><div style="font-size:15px;font-weight:700;margin-bottom:6px">1 / 2건 <span style="color:var(--pen);font-size:13px">목표 달성률 50%</span></div>' +
+      '<div class="oldf">결과에 대한 설명</div><div class="oldq">미달성</div><div class="oldf">왜 못 했나요?</div><div class="oldf">목표를 채울 액션은?</div>' +
+      '<div class="oldq">Q1 시간 계획 점검</div><div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px">계획한 시간을 썼나요?<span class="oldm"><b>O</b><b>△</b><b>X</b></span></div>' +
+      '<div class="oldf">계획 시간이 적절했나요? (시간대, 사용 시간)</div><div class="oldf">다음 주에는?</div>' +
+      '</div>' + BNAV + '</div>';
+  }
+  function dailyScreen() {
+    function day(d, tag, dots, open, fut) {
+      var dt = dots.map(function (x) { return '<i class="' + (x ? 'on' : '') + '"></i>'; }).join('');
+      return '<section class="daycard' + (fut ? ' fut' : '') + '"><div class="dhd">' + d + (tag ? '<span class="tag">' + tag + '</span>' : '') + (fut ? '' : '<span class="dots">' + dt + '</span>') + '</div>' + (open || '') + '</section>';
+    }
+    return '<div class="screen">' + STATUS +
+      '<header class="top"><div><div class="d">12월 1주차</div><div class="w">11월 29일 – 12월 5일</div></div><button class="iconbtn" aria-label="이 페이지 알림">' + IC.bell + '</button></header>' + tabs(2) +
+      '<div class="scroll"><div class="fbx">' +
+      '<div class="freememo"><div class="lb">주간 자유 메모</div><div class="area">면접 일정 겹침 — 금요일 오후 비우기</div></div>' +
+      day('11/29 (일)', '', [true, true, true]) + day('11/30 (월)', '', [true, false, false]) +
+      day('12/1 (화)', '오늘', [true, false, false],
+        lined('보고 느낀 것', '오전에 폰 안 보니 2시간이 길게 느껴졌다', 'done', '👀') +
+        lined('적용할 것', '내일도 폰은 가방에', 'focus', '✅') +
+        '<div style="text-align:right;margin-top:4px"><button class="pill" style="border-color:var(--pen);color:var(--pen)">내일 할 일로</button></div>' +
+        lined('감사한 일', '예: 점심 같이 먹어준 친구', 'ph', '🙏')) +
+      day('12/2 (수)', '', [], '', true) +
+      '</div></div>' + BNAV + '</div>';
+  }
+  document.getElementById('v34-old').innerHTML = oldScreen();
+  document.getElementById('v34-wfb').innerHTML = wfbScreen();
+  document.getElementById('v34-daily').innerHTML = dailyScreen();
+  document.getElementById('v34-wfb-d').innerHTML = wfbScreen();
+  document.getElementById('v34-daily-d').innerHTML = dailyScreen();
+})();
+</script>
+</body>
+</html>
