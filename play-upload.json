@@ -1,0 +1,10 @@
+{
+  "package": "app.timetracker.time_tracker",
+  "pubspec": "pubspec.yaml",
+  "aab": "dist/harukan-{name}+{code}.aab",
+  "notes": "docs/store/listing.md",
+  "language": "ko-KR",
+  "signing_alias": "upload",
+  "key_env": "HARUKAN_PLAY_KEY",
+  "key": "D:/key/play-publisher.json"
+}

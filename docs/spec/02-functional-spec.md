@@ -52,7 +52,7 @@
 | SS | `lib/core/stats.dart`, `lib/data/repos/stats_repo.dart`, `lib/features/stats/*` | core/stats, app/stats |
 | HW | `lib/features/widgets/*`, `lib/services/home_widgets.dart`, `lib/services/widget_actions.dart`, `widget_repo.dart`, `android/.../*Widget*.kt`, `res/layout/widget_*`, `res/xml/widget_*` | app/home_widgets |
 | SC | `lib/services/sync/{sync_engine,sync_service,remote,google_auth}.dart`, `lib/services/{backup,backup_crypto,data_actions,app_auth,notify_actions,log}.dart`, `lib/features/settings/backup_password_dialog.dart`, `android/app/build.gradle.kts`(서명), `lib/main.dart`(알림 응답), `home_widgets.dart`(날짜) | data/security |
-| RL | `tool/play_upload.py`, `tool/requirements-play.txt` | `python -m unittest tool/test_play_upload.py` |
+| RL | `play-upload.json`, 전역 스킬 `~/.claude/skills/play-upload/scripts/play_upload.py`(저장소 밖, 설계 27) | `python ~/.claude/skills/play-upload/scripts/test_play_upload.py` + 미리 보기(TC-RL-05) |
 | NF | `lib/app/theme/*`(다크 포함), `lib/app/widgets/*`, `pubspec.yaml`, `assets/fonts/*`, `android/` 빌드 설정 | app/font + 정적 검사·빌드 |
 
 **공통 파일**(`lib/data/providers.dart`, `lib/data/db/tables.dart`·스키마, `lib/app/app.dart`, `lib/main.dart`, `pubspec.yaml` 의존성)을 바꾸면 전체 검증 대상이다(workflow 6절).
@@ -457,13 +457,15 @@
 ### RL 배포 도구 (설계 26)
 | TC | Given | When | Then | 방식 | 테스트 |
 |---|---|---|---|---|---|
-| TC-RL-01 | 스크립트 인자 | `--track production` / 트랙 값 확인 | 인자 오류 / 요청 경로의 트랙은 항상 internal | A | tool/test_play_upload › 트랙 고정 |
-| TC-RL-02 | pubspec `1.0.0+4` | 이름이 `harukan-1.0.0+3.aab`인 파일 | 버전 불일치로 멈춤(종료 코드 2) | A | tool/test_play_upload › 버전 |
-| TC-RL-03 | `META-INF/UPLOAD.RSA`가 없는 AAB(디버그 서명) / 파일 없음 | 점검 | 멈춤 | A | tool/test_play_upload › 서명 |
-| TC-RL-04 | listing 7절에 그 버전 항목 없음 / 노트 501자 / 노트 비어 있음 / 출시명 51자 | 점검 | 멈춤 | A | tool/test_play_upload › 출시 노트 |
-| TC-RL-05 | 실제 `listing.md`와 pubspec | 출시명·노트 읽기 | 1.0.0 (4) 항목의 출시명과 `<ko-KR>` 본문 | A | tool/test_play_upload › listing 읽기 |
-| TC-RL-06 | 키 파일 없음 | 인자 없이 실행 / `--upload` | 미리 보기 출력, 네트워크 호출 0 / 키 없음으로 멈춤 | A | tool/test_play_upload › 미리 보기 |
-| TC-RL-07 | 가짜 세션 | 정상 / 트랙에 같은 코드 있음 / 업로드 500 / commit 실패 | insert→tracks.get→upload→update(draft, ko-KR)→commit / upload 전 멈춤+편집 삭제 / 편집 삭제 / 편집 삭제, 출력에 토큰·키 경로 내용 없음 | A | tool/test_play_upload › 업로드 흐름 |
+| TC-RL-01 | 스크립트 인자 | `--track production` / 트랙 값 확인 | 인자 오류 / 요청 경로의 트랙은 항상 internal | A | test_play_upload(스킬) › 트랙 고정 |
+| TC-RL-02 | pubspec `1.0.0+4` | 이름이 `harukan-1.0.0+3.aab`인 파일 | 버전 불일치로 멈춤(종료 코드 2) | A | test_play_upload(스킬) › 버전 |
+| TC-RL-03 | `META-INF/UPLOAD.RSA`가 없는 AAB(디버그 서명) / 파일 없음 | 점검 | 멈춤 | A | test_play_upload(스킬) › 서명 |
+| TC-RL-04 | listing 7절에 그 버전 항목 없음 / 노트 501자 / 노트 비어 있음 / 출시명 51자 | 점검 | 멈춤 | A | test_play_upload(스킬) › 출시 노트 |
+| TC-RL-05 | 하루칸 저장소의 `play-upload.json`·`listing.md`·pubspec·`dist` AAB | 미리 보기 실행 | 종료 코드 0, 현재 버전 출시명과 `<ko-KR>` 본문 | S | – |
+| TC-RL-06 | 키 파일 없음 | 인자 없이 실행 / `--upload` | 미리 보기 출력, 네트워크 호출 0 / 키 없음으로 멈춤 | A | test_play_upload(스킬) › 미리 보기 |
+| TC-RL-07 | 가짜 세션 | 정상 / 트랙에 같은 코드 있음 / 업로드 500 / commit 실패 | insert→tracks.get→upload→update(draft, ko-KR)→commit / upload 전 멈춤+편집 삭제 / 편집 삭제 / 편집 삭제, 출력에 토큰·키 경로 내용 없음 | A | test_play_upload(스킬) › 업로드 흐름 |
+| TC-RL-09 | `play-upload.json` 없음·JSON 오류·`track` 키·필수 키 없음·저장소 밖 경로(`../`, 절대 경로)·패키지 형식 오류·키가 저장소 안 | 실행 | 점검 실패(종료 코드 2), 네트워크 없음 | A | test_play_upload › 설정 오류 |
+| TC-RL-10 | AAB 매니페스트 패키지가 설정과 다름 / 설정 이름이 실제 이름의 앞부분 | 실행 | 점검 실패 | A | test_play_upload › 패키지 대조 |
 | TC-RL-08 | 사용자 서비스 계정 설정 완료 | 다음 버전 `--upload` | Play Console 내부 테스트에 draft 출시, 출시명·ko-KR 노트 일치 | D | – |
 
 ### NF 비기능
@@ -789,3 +791,19 @@
   - 낮음 → 수정: 올라간 AAB sha256 미확인 → 응답에 있으면 로컬과 비교.
   - 낮음 → 수정: `.gitignore`가 `service_account.json`·`sa-key.json`을 못 잡음 → `*service*account*.json`·`sa-key*.json`. 구글 기본 이름(`<프로젝트>-<해시>.json`)은 이름으로 못 잡으므로 git.md 내용 grep(`private_key_id`·`"type": "service_account"`)이 두 번째 방어선.
   - 확인(문제 없음): 키·토큰·서비스 계정 이메일 출력 없음, 트랙·패키지 상수(프로덕션 경로 없음), HTTPS 상수 주소만, 모든 요청에 시간 제한, 미리 보기는 키를 열지 않고 `google.*`도 불러오지 않음.
+
+### 2026-12-09 (27차) — 업로드 도구 공용화 (설계 27, 앱 코드 변경 없음 = RL만)
+- 명령: `python ~/.claude/skills/play-upload/scripts/test_play_upload.py` 14 통과, 하루칸 미리 보기(`--project .`) 종료 코드 0, `flutter analyze` 0건.
+
+| TC | 결과 | 메모 |
+|---|---|---|
+| TC-RL-01~04·06~07 | 통과(자동) | 설계 26 테스트를 설정 파일 기반으로 옮김(`app/` 아래 pubspec인 앱 구조로 실행) |
+| TC-RL-05 | 통과(S) | 하루칸 `play-upload.json`으로 1.0.0 (4) 출시명·노트 280자, 실제 AAB 매니페스트 패키지 대조 통과, 키 파일 이름 `play-publisher.json (없음)` 표시 |
+| TC-RL-09 | 통과(자동) | 설정 없음·JSON 오류·`track` 키·필수 키 없음·`../`·절대 경로·패키지 형식·키가 저장소 안·`language` 형식 → 2 |
+| TC-RL-10 | 통과(자동) | 매니페스트 패키지 다름 / 설정 이름이 실제 이름의 앞부분 → 2 |
+| TC-RL-08 | 미검증(D) | 사용자 서비스 계정 설정 뒤 |
+- 보안(변경분, `code-reviewer` 재사용: 중요 0·낮음 4, 코드로 확인 후 반영):
+  - 낮음 → 수정: 설정의 키가 다른 앱 키를 가리켜도 안 보임 → 미리 보기에 키 파일 이름 표시, SKILL.md 확인 항목에 추가.
+  - 낮음 → 수정: `language` 형식 검사 없음 → 언어 태그 형식만 받음.
+  - 낮음 → 문서: `--aab`·`--key`는 사용자가 고른 값이라 저장소 제한 없음 / 매니페스트 대조는 보조 점검(Play 서버가 최종 거부) — 설계 27 3절.
+  - 확인(문제 없음): 설정 경로 `..`·심볼릭 링크·드라이브 문자·UNC 탈출 차단, 저장소 안 키 거부(상대·절대·대소문자), 패키지 정규식으로 URL 주입 불가, 트랙 설정 불가, 미리 보기 네트워크·키 열기 없음, SKILL.md에 매 업로드 확인·키 비접근 명시.
