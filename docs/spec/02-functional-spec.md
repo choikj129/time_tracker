@@ -52,6 +52,7 @@
 | SS | `lib/core/stats.dart`, `lib/data/repos/stats_repo.dart`, `lib/features/stats/*` | core/stats, app/stats |
 | HW | `lib/features/widgets/*`, `lib/services/home_widgets.dart`, `lib/services/widget_actions.dart`, `widget_repo.dart`, `android/.../*Widget*.kt`, `res/layout/widget_*`, `res/xml/widget_*` | app/home_widgets |
 | SC | `lib/services/sync/{sync_engine,sync_service,remote,google_auth}.dart`, `lib/services/{backup,backup_crypto,data_actions,app_auth,notify_actions,log}.dart`, `lib/features/settings/backup_password_dialog.dart`, `android/app/build.gradle.kts`(서명), `lib/main.dart`(알림 응답), `home_widgets.dart`(날짜) | data/security |
+| RL | `tool/play_upload.py`, `tool/requirements-play.txt` | `python -m unittest tool/test_play_upload.py` |
 | NF | `lib/app/theme/*`(다크 포함), `lib/app/widgets/*`, `pubspec.yaml`, `assets/fonts/*`, `android/` 빌드 설정 | app/font + 정적 검사·빌드 |
 
 **공통 파일**(`lib/data/providers.dart`, `lib/data/db/tables.dart`·스키마, `lib/app/app.dart`, `lib/main.dart`, `pubspec.yaml` 의존성)을 바꾸면 전체 검증 대상이다(workflow 6절).
@@ -452,6 +453,18 @@
 | TC-SC-14 | A 계정으로 동기화한 기록(seen·last_sync_at·first_zeroed) | 끊고 B 계정 연결 / 끊고 A 다시 연결 | 상태 지워짐 / 그대로 | A | data/sync_account |
 | TC-SC-15 | 받은 설정 행 day_start_hour 24·week_start 0·grid 45·background "x"·long_timer 0·문자열 값 / 범위 안 | 합치기 | 행 건너뜀(skipped), 로컬 그대로 / 반영 | A | data/security › 설정 값 범위 |
 | TC-SC-16 | `android/key.properties` 없음 | `flutter build apk --release` / `--debug` | 실패(안내 문구) / 성공 | S | – |
+
+### RL 배포 도구 (설계 26)
+| TC | Given | When | Then | 방식 | 테스트 |
+|---|---|---|---|---|---|
+| TC-RL-01 | 스크립트 인자 | `--track production` / 트랙 값 확인 | 인자 오류 / 요청 경로의 트랙은 항상 internal | A | tool/test_play_upload › 트랙 고정 |
+| TC-RL-02 | pubspec `1.0.0+4` | 이름이 `harukan-1.0.0+3.aab`인 파일 | 버전 불일치로 멈춤(종료 코드 2) | A | tool/test_play_upload › 버전 |
+| TC-RL-03 | `META-INF/UPLOAD.RSA`가 없는 AAB(디버그 서명) / 파일 없음 | 점검 | 멈춤 | A | tool/test_play_upload › 서명 |
+| TC-RL-04 | listing 7절에 그 버전 항목 없음 / 노트 501자 / 노트 비어 있음 / 출시명 51자 | 점검 | 멈춤 | A | tool/test_play_upload › 출시 노트 |
+| TC-RL-05 | 실제 `listing.md`와 pubspec | 출시명·노트 읽기 | 1.0.0 (4) 항목의 출시명과 `<ko-KR>` 본문 | A | tool/test_play_upload › listing 읽기 |
+| TC-RL-06 | 키 파일 없음 | 인자 없이 실행 / `--upload` | 미리 보기 출력, 네트워크 호출 0 / 키 없음으로 멈춤 | A | tool/test_play_upload › 미리 보기 |
+| TC-RL-07 | 가짜 세션 | 정상 / 트랙에 같은 코드 있음 / 업로드 500 / commit 실패 | insert→tracks.get→upload→update(draft, ko-KR)→commit / upload 전 멈춤+편집 삭제 / 편집 삭제 / 편집 삭제, 출력에 토큰·키 경로 내용 없음 | A | tool/test_play_upload › 업로드 흐름 |
+| TC-RL-08 | 사용자 서비스 계정 설정 완료 | 다음 버전 `--upload` | Play Console 내부 테스트에 draft 출시, 출시명·ko-KR 노트 일치 | D | – |
 
 ### NF 비기능
 | TC | Given | When | Then | 방식 | 테스트 |
