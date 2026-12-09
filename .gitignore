@@ -49,3 +49,8 @@ app.*.map.json
 
 # 배포용 APK (설계 20 실기기 확인)
 /dist/
+
+# Play 업로드용 서비스 계정 키 (설계 26) — 저장소 밖(D:\key)에 두지만 실수 방지
+*service*account*.json
+sa-key*.json
+play-publisher*.json

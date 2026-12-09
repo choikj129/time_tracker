@@ -768,3 +768,24 @@
   - 낮음 → 문서: 다른 계정의 백업을 복원하면 다음 연결 때 한 번 처음 연결처럼 동기화(데이터 손실 없음) — 설계 25 3절.
   - 낮음 → 확인만: 복원 비밀번호 시도 횟수 제한 없음(PBKDF2 비용이 막음, 조치 불필요) / release 차단 작업 이름 → TC-SC-16으로 실제 실패 확인.
   - 확인(문제 없음): salt·nonce 매번 `Random.secure()`, 머리를 AAD로 묶음, 비밀번호·키는 저장·로그 없음, 임시 사본은 모든 경로에서 `finally` 삭제, 오류 문구는 예외 종류만, 설정 값 검증은 행 SAVEPOINT 안, 개인정보처리방침 3·6절 = 실제 동작.
+
+### 2026-12-09 (26차) — Play 내부 테스트 업로드 스크립트 (설계 26, 앱 코드 변경 없음 = RL만)
+- 명령: `python -m unittest tool/test_play_upload.py` 13 통과, `python tool/play_upload.py`(미리 보기) 종료 코드 0, `flutter analyze` 0건.
+
+| TC | 결과 | 메모 |
+|---|---|---|
+| TC-RL-01 | 통과(자동) | `--track` 옵션 없음(인자 오류), 트랙 읽기·갱신 경로 모두 `/tracks/internal` |
+| TC-RL-02 | 통과(자동) | `harukan-1.0.0+3.aab` + pubspec `+4` → 종료 코드 2 |
+| TC-RL-03 | 통과(자동) | `UPLOAD.RSA` 없는 AAB·없는 파일 → 2 |
+| TC-RL-04 | 통과(자동) | 항목 없음·노트 501자·빈 노트·출시명 51자 → 2 |
+| TC-RL-05 | 통과(자동) | 실제 listing에서 `1.0.0 (4)` 출시명·노트(280자) 읽음 |
+| TC-RL-06 | 통과(자동) + S | 키 없이 미리 보기 0(네트워크 호출 없음), `--upload`는 2. 실제 `dist/harukan-1.0.0+4.aab`로 미리 보기 통과 |
+| TC-RL-07 | 통과(자동) | 순서 insert→tracks.get→upload→update(draft, ko-KR)→commit, `--rollout`=completed / 같은 코드 → 업로드 전 멈춤+편집 삭제 / upload·update·commit 500·sha256 불일치·Ctrl+C → 편집 삭제 / 키 내용·예외 메시지 출력 없음(종류만) / 트랙 404 → 빈 트랙 |
+| TC-RL-08 | 미검증(D) | 사용자 서비스 계정 설정 뒤 첫 업로드에서 확인 |
+- 보안(변경분, workflow 7절 — `code-reviewer` 병렬: 중요 0·낮음 5, 코드로 확인 후 모두 반영):
+  - 낮음 → 수정: AAB를 파일 객체로 보내 토큰 갱신 재전송 때 빈 본문 → 바이트로 보냄.
+  - 낮음 → 수정: Ctrl+C에는 편집이 안 지워짐 → `BaseException`에서도 삭제.
+  - 낮음 → 수정: 첫 업로드 때 트랙 읽기 404로 막힐 수 있음 [추정] → 404는 빈 트랙.
+  - 낮음 → 수정: 올라간 AAB sha256 미확인 → 응답에 있으면 로컬과 비교.
+  - 낮음 → 수정: `.gitignore`가 `service_account.json`·`sa-key.json`을 못 잡음 → `*service*account*.json`·`sa-key*.json`. 구글 기본 이름(`<프로젝트>-<해시>.json`)은 이름으로 못 잡으므로 git.md 내용 grep(`private_key_id`·`"type": "service_account"`)이 두 번째 방어선.
+  - 확인(문제 없음): 키·토큰·서비스 계정 이메일 출력 없음, 트랙·패키지 상수(프로덕션 경로 없음), HTTPS 상수 주소만, 모든 요청에 시간 제한, 미리 보기는 키를 열지 않고 `google.*`도 불러오지 않음.

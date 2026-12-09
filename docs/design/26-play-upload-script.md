@@ -58,7 +58,7 @@ python tool/play_upload.py --upload --rollout   # 올리고 내부 테스터에�
 2. `edits.insert`로 편집을 만든다.
 3. `edits.tracks.get(internal)`로 지금 트랙의 버전 코드들을 읽는다. 새 코드가 그보다 크지 않으면 멈춘다. 73MB를 올리기 전에 거른다.
 4. `edits.bundles.upload`로 AAB를 올린다. `uploadType=media`이고 시간 제한은 5분이다.
-5. `edits.tracks.update(internal)`로 출시 1개를 넣는다: `name`=출시명, `versionCodes`=[N], `releaseNotes`=[{ko-KR}], `status`=`draft`(기본) 또는 `completed`(`--rollout`).
+5. `edits.tracks.update(internal)`로 출시 1개를 넣는다: `name`=출시명, `versionCodes`=[N], `releaseNotes`=[{ko-KR}], `status`=`draft`(기본) 또는 `completed`(`--rollout`). 본문에는 새 출시만 보낸다. 공식 문서의 draft·출시 예시가 이 형태다 [https://developers.google.com/android-publisher/tracks]. 지금 배포 중인 출시는 draft를 배포할 때까지 그대로 서비스된다고 본다 [추정 — TC-RL-08에서 확인].
 6. `edits.commit`
 7. 3~6단계 중 실패하면 `edits.delete`로 편집을 버리고 종료 코드 1로 끝낸다. 오류는 HTTP 상태와 Google 응답의 `error.message`만 출력한다.
 
@@ -74,7 +74,7 @@ python tool/play_upload.py --upload --rollout   # 올리고 내부 테스터에�
 | 항목 | 처리 |
 |---|---|
 | 키 보관 | 저장소 밖(`D:\key\`). 스크립트는 경로만 받고 내용·서비스 계정 이메일·토큰을 출력하지 않는다. Claude도 키 파일을 열거나 읽지 않는다 |
-| 커밋 방지 | `.gitignore`에 `*service-account*.json`, `play-publisher*.json` 추가. git.md 푸시 전 점검 grep에 `"type": "service_account"`·`private_key_id` 추가 |
+| 커밋 방지 | `.gitignore`에 `*service*account*.json`, `sa-key*.json`, `play-publisher*.json` 추가(구글 기본 이름 `<프로젝트>-<해시>.json`은 이름으로 못 잡으므로 아래 내용 grep이 두 번째 방어선). git.md 푸시 전 점검 grep에 `"type": "service_account"`·`private_key_id` 추가 |
 | 권한 최소 | API 범위는 `androidpublisher` 하나. Play 쪽은 하루칸 앱의 테스트 트랙 출시만(3절) |
 | 잘못된 대상 | 트랙은 internal로 고정, 패키지 이름은 상수. 프로덕션으로 가는 길이 코드에 없다 |
 | 로그 | 요청 URL의 편집 ID, HTTP 상태, 오류 메시지만 출력한다. 요청 헤더(토큰)는 출력하지 않는다 |

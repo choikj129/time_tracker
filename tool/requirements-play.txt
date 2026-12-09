@@ -1,0 +1,4 @@
+# tool/play_upload.py 전용 (설계 26). 앱 빌드에는 필요 없다.
+# 설치: python -m pip install -r tool/requirements-play.txt
+google-auth>=2.20,<3
+requests>=2.31,<3
